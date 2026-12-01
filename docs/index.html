@@ -42,6 +42,8 @@ h1.title{font-family:var(--sans);font-weight:900;font-size:clamp(30px,5vw,52px);
 
 /* controls */
 .controls{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-top:0}
+/* On phones the stacked controls fill most of the screen, so let them scroll away */
+@media(max-width:720px){.controls{position:static}}
 .controls .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .search{flex:1;min-width:220px;padding:10px 12px;border:1.5px solid var(--vc-black);background:#fff;font-family:var(--sans);font-size:14px}
 select,.chip{font-family:var(--sans);font-size:13px;padding:9px 11px;border:1.5px solid var(--vc-black);background:#fff;cursor:pointer}
