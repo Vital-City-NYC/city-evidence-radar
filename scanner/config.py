@@ -107,6 +107,26 @@ SOURCE_SUMMARY = ("NBER, arXiv, 28 peer-reviewed journals (criminology, urban ec
                   "systematic reviews, World Bank policy research working papers, SocArXiv "
                   "preprints, the Urban Institute and J-PAL")
 
+# ---------------------------------------------------------------------------
+# Tiers. The site shows a tier, not the 0-100 number, because a two-point gap
+# between AI ratings of an abstract means nothing. The number survives only to
+# order cards within a tier. Cutoffs were set from the score distributions in
+# December 2026 (research: about 12% standout, 30% strong, 39% moderate, 19%
+# limited; pilots: about 7%, 27%, 43%, 23%). Pilot scores run lower because
+# few untested programs earn high promise ratings, so the cutoffs differ.
+# ---------------------------------------------------------------------------
+TIER_NAMES = ["Standout", "Strong", "Moderate", "Limited"]
+RESEARCH_TIERS = [75, 60, 45]   # score >= 75 Standout, >= 60 Strong, >= 45 Moderate, else Limited
+PILOT_TIERS = [55, 47, 40]
+
+
+def tier(score, cuts):
+    for name, cut in zip(TIER_NAMES, cuts):
+        if (score or 0) >= cut:
+            return name
+    return TIER_NAMES[-1]
+
+
 # How many days back to keep an item as "recent" for the digest
 RECENT_DAYS = 9
 

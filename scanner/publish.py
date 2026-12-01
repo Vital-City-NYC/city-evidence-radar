@@ -13,6 +13,8 @@ import json
 import re
 import sys
 
+from scanner import config as C
+
 SRC = "data/papers.json"
 DST = "docs/papers.json"
 DROP_FIELDS = {"abstract", "default_topic"}
@@ -57,6 +59,7 @@ def main():
             for p in best.values()]
     for p in slim:
         p["peer_review"], p["peer_review_note"] = peer_review(p)
+        p["tier"] = C.tier(p.get("score"), C.RESEARCH_TIERS)
     slim.sort(key=lambda p: p.get("score", 0), reverse=True)
 
     if not slim:

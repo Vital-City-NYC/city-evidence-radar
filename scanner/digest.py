@@ -39,7 +39,7 @@ def build_message(picks, site_url):
     lines = [f"City Evidence Radar — {len(picks)} new vetted idea(s) this week:\n"]
     for p in picks[:8]:
         flag = "🚨 " if p.get("public_safety") else "• "
-        lines.append(f"{flag}[{p['score']}] {p['title']}")
+        lines.append(f"{flag}[{p.get('tier') or C.tier(p.get('score'), C.RESEARCH_TIERS)}] {p['title']}")
         if p.get("idea"):
             lines.append(f"   {p['idea']}")
         if p.get("effect_size"):

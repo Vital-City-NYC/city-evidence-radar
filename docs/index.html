@@ -34,8 +34,8 @@
     <option value="90">Added: last 90 days</option>
     <option value="180">Added: last 6 months</option>
   </select>
-  <select id="sort" data-tip="Reorder the list. Top score blends every rating; the others rank by a single measure.">
-    <option value="score">Sort: top score</option>
+  <select id="sort" data-tip="Reorder the list. Top rated orders by tier, best first; the others rank by a single measure.">
+    <option value="score">Sort: top rated</option>
     <option value="effect">Sort: biggest effect</option>
     <option value="under">Sort: most underused</option>
     <option value="new">Sort: newest added</option>
@@ -47,6 +47,7 @@
   <span class="chip" id="nullChip" data-tip="Hides studies that found no significant or only negligible effect, so the list shows ideas with demonstrated promise.">Hide null results</span>
   <span class="chip" id="peerChip" data-tip="Shows only studies published in peer-reviewed journals or peer-reviewed systematic reviews. Hides working papers, preprints and organization reports.">Peer reviewed only</span>
   <span class="chip" id="preregChip" data-tip="Shows only studies whose abstract reports a pre-registered design or a trial registration number. Many registered studies do not say so in the abstract, so this list is incomplete.">Pre-registered only</span>
+  <span class="chip" id="underChip" data-tip="Studies that found at least a moderate effect on an idea the AI rates as rarely tried or funded (underused rated high or very high). These are the overlooked ideas with evidence behind them.">Promising but underused</span>
   <span class="chip" id="groupChip" data-tip="Groups the ideas under editorial themes, each with a short framing, instead of one ranked list.">Group by theme</span>
   <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>.</span>
   <span class="count" id="count"></span>
@@ -56,12 +57,12 @@
 
 <footer><div class="wrap">
   <h3>How this works</h3>
-  <p>Each weekly run pulls the newest items from the sources above, then an artificial intelligence (AI) model reads the title and abstract of each and rates it on the measures you can see on every card: the <b>size of the demonstrated effect</b>, <b>causal strength</b> (is the evidence experimental or quasi-experimental?), <b>scalability</b>, <b>cost-effectiveness</b>, <b>New York City applicability</b>, how <b>underused</b> the idea is and how <b>fresh</b> its angle is. The overall score, from 0 to 100, weights effect size and rigor most heavily, treats underuse and novelty as secondary and adds a small lift for public-safety ideas. A rigorously evaluated study that found no effect ranks below one that worked.</p>
+  <p>Each weekly run pulls the newest items from the sources above, then an artificial intelligence (AI) model reads the title and abstract of each and rates it on the measures you can see on every card: the <b>size of the demonstrated effect</b>, <b>causal strength</b> (is the evidence experimental or quasi-experimental?), <b>scalability</b>, <b>cost-effectiveness</b>, <b>New York City applicability</b>, how <b>underused</b> the idea is and how <b>fresh</b> its angle is. Those ratings combine into one of four tiers: <b>standout</b>, <b>strong</b>, <b>moderate</b> or <b>limited</b>. Effect size and rigor count most, underuse and novelty are secondary and public-safety ideas get a small lift. A rigorously evaluated study that found no effect lands below one that worked.</p>
   <p>The default view shows only studies rated as having causal evidence: randomized or strong quasi-experimental designs. Turn that filter off to see the full field, including descriptive and observational work.</p>
   <h3>Sources and known gaps</h3>
   <p id="gaps" class="gap"></p>
-  <h3>About the score</h3>
-  <p>Scores are a triage aid, not a verdict. They are generated from abstracts only, not full papers, so they can misjudge a study's design, cost or relevance. Always read the linked paper before acting on or publishing anything. The causal-strength label is a heuristic, and a paper's real-world cost depends heavily on local context.</p>
+  <h3>About the tiers</h3>
+  <p>Tiers are a triage aid, not a verdict. The radar shows tiers rather than exact numbers because an AI rating of an abstract cannot tell a 71 from a 74. They are generated from abstracts only, not full papers, so they can misjudge a study's design, cost or relevance. Always read the linked paper before acting on or publishing anything. The causal-strength label is a heuristic, and a paper's real-world cost depends heavily on local context.</p>
   <p style="margin-top:18px;color:var(--vc-charcoal)">A Vital City research tool. Built with Claude Code.</p>
 </div></footer>
 
@@ -92,13 +93,16 @@
     <div class="term">Public safety only</div>
     <p>Limits the list to ideas about crime, violence, policing, justice or emergency response. It is off by default, so housing, transit, health, education and other topics also appear.</p>
 
+    <div class="term">Promising but underused</div>
+    <p>Studies that found at least a moderate effect on an idea the AI rates high or very high on underuse, meaning cities rarely try or fund it. These are the overlooked ideas with evidence behind them. The counts at the top of the page work as shortcuts: click one to clear the other filters and list exactly those studies.</p>
+
     <div class="term">Search and sort</div>
-    <p>Search matches the title, authors, the one-line idea, the summary, topic, journal and the two facts on each card. Sort reorders the list by overall score, by date or by a single rating. The "Added" menu limits the list to studies the radar picked up in the last week, month, two months, three months or six months.</p>
+    <p>Search matches the title, authors, the one-line idea, the summary, topic, journal and the two facts on each card. Sort reorders the list by tier, by date or by a single rating. Within a tier, the best-rated study comes first. The "Added" menu limits the list to studies the radar picked up in the last week, month, two months, three months or six months.</p>
 
-    <div class="term">The score <span>— from 0 to 100</span></div>
-    <p>Use it for triage. The size of the demonstrated effect counts most, so a rigorously run study that found no effect ranks below one that moved the needle. Research design, scalability, cost and readiness for New York also weigh heavily, and how underused or fresh an idea is gives it a secondary lift. Public-safety ideas get a small added weight.</p>
+    <div class="term">The tier <span>— standout, strong, moderate or limited</span></div>
+    <p>Use it for triage. Roughly one study in eight is standout, three in ten strong, four in ten moderate and the rest limited. The size of the demonstrated effect counts most, so a rigorously run study that found no effect lands below one that moved the needle. Research design, scalability, cost and readiness for New York also weigh heavily, and how underused or fresh an idea is gives it a secondary lift. Public-safety ideas get a small added weight.</p>
 
-    <div class="term">The six ratings <span>— each from 1 to 5</span></div>
+    <div class="term">The six ratings <span>— each from very low to very high</span></div>
     <p>Effect and promise is how large and robust the main finding is; a null result scores low. Scalability is how readily the idea could grow citywide. Cost-effectiveness is how cheap it is per person helped. Readiness for New York is how directly the city could adopt it. Underused is the gap between how strong the evidence is and how little the idea is tried or funded, so a well-evidenced but rarely used idea scores high while a mainstream one scores low. Fresh angle is how new the way of thinking is.</p>
 
     <div class="term">Size of effect and people reached</div>
@@ -139,10 +143,22 @@ fetch('papers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);r
 function buildStats(){
   const safety=PAPERS.filter(p=>p.public_safety).length;
   const causal=PAPERS.filter(p=>STRONG.has(p.causal_strength)).length;
-  const under=PAPERS.filter(p=>(p.underused||0)>=4&&(p.effect_magnitude||0)>=3).length;
-  const s=[[PAPERS.length,'relevant ideas'],[causal,'causal-evidence'],[under,'underused and promising'],[safety,'public-safety']];
-  $('stats').innerHTML=s.map(x=>`<div class="stat"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+  const under=PAPERS.filter(isUnder).length;
+  const s=[[PAPERS.length,'relevant studies','','Every study the radar judged relevant to city policy. Click to clear all filters and list them.'],
+    [causal,'causal evidence','causalChip','Randomized trials and strong quasi-experimental designs, the studies that can show cause and effect. Click to list them.'],
+    [under,'promising but underused','underChip','Studies that found at least a moderate effect on an idea that is rarely tried or funded. Click to list them.'],
+    [safety,'public safety','safetyChip','Studies about crime, violence, policing, justice or emergency response. Click to list them.']];
+  $('stats').innerHTML=s.map(x=>`<div class="stat click" data-chip="${x[2]}" data-tip="${esc(x[3])}"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+  $('stats').querySelectorAll('.stat').forEach(el=>el.onclick=()=>{
+    // Reset every filter, then turn on just this one, so the list matches the number.
+    CHIPS.forEach(id=>$(id).classList.remove('on'));
+    ['q','topic','theme','added'].forEach(id=>$(id).value='');
+    if(el.dataset.chip)$(el.dataset.chip).classList.add('on');
+    ACTIVE_STAT=el.dataset.chip||'all'; LIMIT=PAGE; render();
+    $('count').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 }
+const isUnder=p=>(p.underused||0)>=4&&(p.effect_magnitude||0)>=3;
 function buildTopics(){
   const t=[...new Set(PAPERS.map(p=>p.topic))].sort();
   $('topic').innerHTML='<option value="">All topics</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('');
@@ -155,11 +171,13 @@ function buildThemes(){
 
 // Cards are heavy (six meters each), so draw them in pages instead of all at once.
 const PAGE=50; let LIMIT=PAGE;
-const rerender=()=>{LIMIT=PAGE;render();};
+let ACTIVE_STAT='causalChip';
+const CHIPS=['causalChip','safetyChip','nullChip','peerChip','preregChip','underChip'];
+const rerender=()=>{ACTIVE_STAT=null;LIMIT=PAGE;render();};
 let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
 $('topic').onchange=rerender; $('sort').onchange=rerender; $('theme').onchange=rerender; $('added').onchange=rerender;
-['causalChip','safetyChip','nullChip','peerChip','preregChip','groupChip'].forEach(id=>
-  $(id).onclick=function(){this.classList.toggle('on');rerender();});
+[...CHIPS,'groupChip'].forEach(id=>
+  $(id).onclick=function(){this.classList.toggle('on');if(id==='groupChip'){LIMIT=PAGE;render();}else rerender();});
 $('list').addEventListener('click',e=>{if(e.target.id==='more'){LIMIT+=PAGE;render();}});
 
 function filtered(){
@@ -176,6 +194,7 @@ function filtered(){
     if(hideNull&&(p.effect_magnitude||0)<2)return false;
     if($('peerChip').classList.contains('on')&&p.peer_review!=='peer reviewed')return false;
     if($('preregChip').classList.contains('on')&&p.preregistered!=='yes')return false;
+    if($('underChip').classList.contains('on')&&!isUnder(p))return false;
     if(topic&&p.topic!==topic)return false;
     if(theme&&p.theme!==theme)return false;
     if(cutoff&&(p.scored_at||'')<cutoff)return false;
@@ -199,6 +218,8 @@ function render(){
   if($('nullChip').classList.contains('on'))active.push('null results hidden');
   if($('peerChip').classList.contains('on'))active.push('peer reviewed only');
   if($('preregChip').classList.contains('on'))active.push('pre-registered only');
+  if($('underChip').classList.contains('on'))active.push('promising but underused');
+  document.querySelectorAll('#stats .stat').forEach(el=>el.classList.toggle('on',ACTIVE_STAT!==null&&(el.dataset.chip||'all')===ACTIVE_STAT));
   ['topic','theme','added'].forEach(id=>{const el=$(id);if(el.value)active.push(el.options[el.selectedIndex].text.replace(/^Added: /,'added '));});
   const c=$('count'), prev=c.dataset.n;
   c.innerHTML='<b>'+rows.length+'</b> of '+PAPERS.length+' ideas shown'+(active.length?' · Filtered to: '+esc(active.join(', ')):'');
@@ -223,16 +244,27 @@ function render(){
   $('list').innerHTML=html;
 }
 
+const TIER_TIP={Standout:'Roughly the top eighth: a sizable effect, strong research design and a realistic path to New York City.',
+  Strong:'Solid on most measures, with a real effect and a credible design, but short of the top group on one or two.',
+  Moderate:'Mixed: a smaller or less certain effect, a weaker design or a harder fit for New York City.',
+  Limited:'Weak on several measures, often a null or tiny effect, descriptive evidence or a poor fit for the city.'};
+const LEVEL=['','Very low','Low','Moderate','High','Very high'];
+const TIER_RANK={Standout:4,Strong:3,Moderate:2,Limited:1};
+function tierbox(p){
+  const t=p.tier||'Moderate',n=TIER_RANK[t]||2;
+  const pips=[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
+  return `<div class="tierbox t${n}" data-tip="${esc(TIER_TIP[t]||'')}"><div class="pips">${pips}</div><div class="tn">${t}</div><div class="tl">tier</div></div>`;
+}
 function meter(label,val,cls,note){
   val=val||0;
-  return `<div class="meter ${cls}"><div class="ml"><span>${label}</span><span>${val}/5</span></div><div class="bar"><i style="width:${val/5*100}%"></i></div>${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
+  return `<div class="meter ${cls}"><div class="ml"><span>${label}</span><span>${LEVEL[val]||'Not rated'}</span></div><div class="bar"><i style="width:${val/5*100}%"></i></div>${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
 }
 function card(p){
   const weak=STRONG.has(p.causal_strength)?'':'weak';
   const date=p.published?p.published:(p.scored_at?'added '+p.scored_at.slice(0,10):'');
   const url=esc(p.url);
   return `<div class="card"><div class="head">
-    <div class="scorebox"><div class="s">${p.score}</div><div class="sl">score</div></div>
+    ${tierbox(p)}
     <div class="cardmain">
       <div class="tags">
         ${p.public_safety?'<span class="tag safety">Public safety</span>':''}

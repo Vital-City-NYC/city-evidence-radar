@@ -340,6 +340,8 @@ def publish(archive):
                                       "published": out[i].get("published")})
         drop.update(idx[1:])
     out = [c for i, c in enumerate(out) if i not in drop]
+    for c in out:
+        c["tier"] = C.tier(c.get("score"), C.PILOT_TIERS)
     if by_label:
         log(f"grouped {len(drop) + len(by_label)} programs into {len(by_label)} shared ideas")
     if not out:

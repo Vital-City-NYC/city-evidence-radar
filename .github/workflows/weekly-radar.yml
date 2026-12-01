@@ -48,6 +48,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RADAR_SITE_URL: https://vitalcity-nyc.github.io/city-evidence-radar/
+          # Optional: a contact email for Crossref's faster "polite" pool. Unset = the
+          # project page is sent instead (see scanner/config.py).
+          RADAR_CONTACT_EMAIL: ${{ secrets.RADAR_CONTACT_EMAIL }}
           # Pin the interpreter run.sh uses to the exact one we installed deps
           # into — immune to any PATH ordering. This is the permanent fix for
           # the "wrong python / feedparser not found" failures.

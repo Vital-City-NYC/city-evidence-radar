@@ -11,7 +11,7 @@ source, filter, and calculation.
 2. **Gate** the noisiest broad feeds with a keyword filter so off-topic papers never
    reach the paid scoring step.
 3. **Score** every unseen item with Claude (Haiku) reading the **title + abstract only**.
-4. **Rank** with a transparent 0–100 formula.
+4. **Rank** with a transparent 0–100 formula, shown on the site as four tiers.
 5. **Publish** to the web app and **write a weekly digest** of new high-scorers to the run summary.
 
 Already-scored items are cached by ID, so each weekly run only scores new
@@ -91,7 +91,7 @@ For every paper it also extracts two scannable facts, shown on each card:
   the abstract omits it. This is the study's sample/scope, not a projection of how many a
   city-wide rollout would reach.
 
-## The overall score (0–100)
+## The overall score (0–100), shown as a tier
 
 Balanced weighting: effect size and rigor dominate; feasibility matters; underuse and
 novelty are meaningful but secondary.
@@ -116,6 +116,28 @@ The weights encode Josh's priorities: effect size first (so rigorously evaluated
 sink), then rigor and feasibility, then a secondary lift for underused and novel ideas,
 with a small public-safety emphasis. They are deliberately simple and visible — adjust
 them in `scanner/score.py` (`compute_score`).
+
+### Tiers, not numbers
+
+The site never shows the 0–100 number. An AI rating of an abstract cannot honestly tell
+a 71 from a 74, so a precise score would suggest precision that isn't there. Each item
+gets one of four tiers instead, and the number is used only to order items within a tier.
+The 1–5 ratings on each card show as words (very low, low, moderate, high, very high).
+
+| Tier | Research score | Pilot score | Share of research (Dec. 2026) | Share of pilots |
+|---|---|---|---|---|
+| Standout | 75 and up | 55 and up | 12% | 7% |
+| Strong | 60–74 | 47–54 | 31% | 27% |
+| Moderate | 45–59 | 40–46 | 39% | 43% |
+| Limited | below 45 | below 40 | 19% | 23% |
+
+Pilot scores run lower, because few untested programs earn high promise ratings, so their
+cutoffs are lower too. The cutoffs live in `scanner/config.py` (`RESEARCH_TIERS`,
+`PILOT_TIERS`); `publish.py` and `pilots.py` stamp each item's `tier`. The weekly digest
+lists studies rated strong or standout (score 60 and up).
+
+"Promising but underused" (a filter chip and a count at the top of the page) means a
+study rated 4 or 5 on underused and at least 3 on effect size.
 
 ## Editorial themes
 

@@ -42,8 +42,8 @@
     <option value="30">Added: last 30 days</option>
     <option value="90">Added: last 90 days</option>
   </select>
-  <select id="sort" data-tip="Reorder the list. Top score blends every rating; the others rank by a single measure.">
-    <option value="score">Sort: top score</option>
+  <select id="sort" data-tip="Reorder the list. Top rated orders by tier, best first; the others rank by a single measure.">
+    <option value="score">Sort: top rated</option>
     <option value="new">Sort: newest</option>
     <option value="novelty">Sort: freshest idea</option>
     <option value="promise">Sort: most promising</option>
@@ -61,7 +61,7 @@
 <footer><div class="wrap">
   <h3>How this works</h3>
   <p>Each weekly run collects news coverage of new government programs: Google News searches for pilot and launch language in its United States and United Kingdom editions, plus the feeds of outlets that cover city policy, justice, housing, schools and transit. An artificial intelligence (AI) model reads each headline and feed summary, keeps only items that report a specific program a government body (or a partner) has launched, is piloting, has approved or is expanding, and rates it. Reports of the same program in the same place are folded into one card that lists every outlet.</p>
-  <p>The score, from 0 to 100, puts the most weight on how fresh and how promising an idea is, then on how ready it is for New York City and how far it could scale. Public-safety ideas and ideas with no known research get a small lift.</p>
+  <p>Each program lands in one of four tiers: <b>standout</b>, <b>strong</b>, <b>moderate</b> or <b>limited</b>. The tier puts the most weight on how fresh and how promising an idea is, then on how ready it is for New York City and how far it could scale. Public-safety ideas and ideas with no known research get a small lift. Tiers rather than exact numbers, because an AI reading a headline cannot rank programs to the point.</p>
   <h3>How rigor is handled here</h3>
   <p>These are programs, not studies, so most have no evidence yet. Every card says how, or whether, the program's results are being measured, names the outcome that would show whether it works and describes what research exists on this kind of idea. The research rating is the AI's general judgment, not a literature search, and it never names specific studies. For ideas with tested evidence, see the research findings tab.</p>
   <h3>Sources</h3>
@@ -91,11 +91,14 @@
     <p>Every week the radar collects news about programs that governments are trying for the first time, then rates each one. Here is what the controls and labels mean.</p>
     <div class="term">Research <span>— "not yet settled" by default</span></div>
     <p>Shows programs where the AI judges that rigorous research on this kind of idea is either absent or early and mixed. Choose "none known" for the least-tested ideas, or "any" to include well-studied ones too.</p>
+    <div class="term">The counts at the top</div>
+    <p>Click programs tracked, no research yet, being evaluated or public safety to clear the other filters and list exactly those programs.</p>
+
     <div class="term">Stage</div>
     <p>Proposed, approved, pilot running, launched, expanding or ended, as the coverage describes it.</p>
     <div class="term">How it's being judged <span>— on every card</span></div>
     <p>Says whether the coverage mentions a randomized or independent evaluation, agency tracking or early results, or nothing at all. It also names the outcome that would show whether the program works and summarizes what research exists on this kind of idea.</p>
-    <div class="term">The four ratings <span>— each from 1 to 5</span></div>
+    <div class="term">The four ratings <span>— each from very low to very high</span></div>
     <p>Fresh idea is how few places have tried this approach. Promise is how plausibly it could deliver meaningful benefits at reasonable cost. Scalability is how readily it could grow citywide. Ready for New York is how directly the city could adopt it, including whether it already does something similar.</p>
     <div class="term">Spreading</div>
     <p>When the radar finds the same core idea in several places, such as police drones sent ahead of officers to 911 calls, it shows one card for the idea and lists the other places, with links. "Spreading" filters to those ideas.</p>
@@ -125,13 +128,27 @@ function buildStats(){
   const evald=PILOTS.filter(p=>EVALUATED.has(p.evaluation)).length;
   const safety=PILOTS.filter(p=>p.public_safety).length;
   const places=new Set(PILOTS.flatMap(p=>[p.place,...(p.elsewhere||[]).map(e=>e.place)]).filter(known)).size;
-  const s=[[PILOTS.length,'programs tracked'],[untested,'no research yet'],[evald,'being evaluated'],[safety,'public-safety'],[places,'places']];
-  $('stats').innerHTML=s.map(x=>`<div class="stat"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+  const s=[[PILOTS.length,'programs tracked','all','Every program the radar has found. Click to clear all filters and list them.'],
+    [untested,'no research yet','untested','Programs built on an idea with no known research behind it. Click to list them.'],
+    [evald,'being evaluated','evalChip','Programs whose coverage says how results are being measured. Click to list them.'],
+    [safety,'public safety','safetyChip','Programs about crime, violence, policing, justice or emergency response. Click to list them.'],
+    [places,'places','','Cities, counties, states and countries where the radar found a program, counting each place once.']];
+  $('stats').innerHTML=s.map(x=>`<div class="stat${x[2]?' click':''}" data-key="${x[2]}" data-tip="${esc(x[3])}"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+  $('stats').querySelectorAll('.stat.click').forEach(el=>el.onclick=()=>{
+    // Reset every filter, then apply just this one, so the list matches the number.
+    ['safetyChip','spreadChip','evalChip'].forEach(id=>$(id).classList.remove('on'));
+    ['q','research','topic','theme','region','added'].forEach(id=>$(id).value='');
+    const k=el.dataset.key;
+    if(k==='untested')$('research').value='none known'; else if(k!=='all')$(k).classList.add('on');
+    ACTIVE_STAT=k; LIMIT=PAGE; render();
+    $('count').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 }
 function buildSelect(id,opts,all){$(id).innerHTML=`<option value="">${all}</option>`+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');}
 
 const PAGE=50; let LIMIT=PAGE;
-const rerender=()=>{LIMIT=PAGE;render();};
+let ACTIVE_STAT=null;
+const rerender=()=>{ACTIVE_STAT=null;LIMIT=PAGE;render();};
 let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
 ['research','topic','theme','region','added','sort'].forEach(id=>$(id).onchange=rerender);
 ['safetyChip','spreadChip','evalChip'].forEach(id=>$(id).onclick=function(){this.classList.toggle('on');rerender();});
@@ -172,6 +189,7 @@ function render(){
   if($('safetyChip').classList.contains('on'))active.push('public safety only');
   if($('evalChip').classList.contains('on'))active.push('being evaluated');
   if($('spreadChip').classList.contains('on'))active.push('spreading');
+  document.querySelectorAll('#stats .stat').forEach(el=>el.classList.toggle('on',ACTIVE_STAT!==null&&el.dataset.key===ACTIVE_STAT));
   $('count').innerHTML='<b>'+rows.length+'</b> of '+PILOTS.length+' programs shown'+(active.length?' · Filtered to: '+esc(active.join(', ')):'');
   if(!rows.length){$('list').innerHTML='<div class="empty">No programs match these filters. Try turning off a filter or clearing the search.</div>';return;}
   let html=rows.slice(0,LIMIT).map(card).join('');
@@ -179,9 +197,20 @@ function render(){
   if(left>0)html+=`<button class="more" id="more">Show ${Math.min(PAGE,left)} more (${left} left)</button>`;
   $('list').innerHTML=html;
 }
+const TIER_TIP={Standout:'Roughly the top 7%: a genuinely fresh idea that looks promising and could travel to New York City.',
+  Strong:'Fresh or promising enough to watch closely, with a plausible route to New York City.',
+  Moderate:'Worth knowing about, but familiar, unproven in an obvious way or a harder fit for the city.',
+  Limited:'A routine program, a long shot or a poor fit for New York City.'};
+const LEVEL=['','Very low','Low','Moderate','High','Very high'];
+const TIER_RANK={Standout:4,Strong:3,Moderate:2,Limited:1};
+function tierbox(p){
+  const t=p.tier||'Moderate',n=TIER_RANK[t]||2;
+  const pips=[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
+  return `<div class="tierbox t${n}" data-tip="${esc(TIER_TIP[t]||'')}"><div class="pips">${pips}</div><div class="tn">${t}</div><div class="tl">tier</div></div>`;
+}
 function meter(label,val,cls,note){
   val=val||0;
-  return `<div class="meter ${cls}"><div class="ml"><span>${label}</span><span>${val}/5</span></div><div class="bar"><i style="width:${val/5*100}%"></i></div>${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
+  return `<div class="meter ${cls}"><div class="ml"><span>${label}</span><span>${LEVEL[val]||'Not rated'}</span></div><div class="bar"><i style="width:${val/5*100}%"></i></div>${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
 }
 function card(p){
   const cov=p.coverage||[];
@@ -189,7 +218,7 @@ function card(p){
   const rt=RESEARCH_TAG[p.research_status]||['',p.research_status];
   const date=p.published||p.scored_at||'';
   return `<div class="card"><div class="head">
-    <div class="scorebox"><div class="s">${p.score}</div><div class="sl">score</div></div>
+    ${tierbox(p)}
     <div class="cardmain">
       <div class="tags">
         ${p.public_safety?'<span class="tag safety">Public safety</span>':''}
