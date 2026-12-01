@@ -59,6 +59,12 @@ main{padding:26px 0 60px}
 .tierbox .tn{font-family:var(--serif);font-size:16px;line-height:1.05}
 .tierbox .tl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--vc-charcoal);font-weight:700;margin-top:3px}
 .tierbox.t4{background:var(--vc-chartreuse)}
+.tierkey{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:12px;color:var(--vc-black)}
+.tierkey b{font-weight:700}
+.tierkey>span{display:inline-flex;align-items:center;gap:6px}
+.tierkey .pips{display:inline-flex;gap:2px}
+.tierkey .pips i{width:8px;height:8px;border:1.2px solid var(--vc-black);background:#fff}
+.tierkey .pips i.on{background:var(--vc-black)}
 .tierbox.t1 .tn{color:var(--vc-charcoal)}
 .cardmain{flex:1;min-width:0}
 .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
@@ -73,6 +79,8 @@ h2.t a{text-decoration:none;background:linear-gradient(var(--vc-chartreuse),var(
 h2.t a:hover{background-size:100% 2px}
 .byline{font-size:12.5px;color:var(--vc-charcoal);font-weight:400;margin-top:5px}
 .idea{font-family:var(--serif);font-size:17px;line-height:1.4;margin:13px 0;padding-left:13px;border-left:3px solid var(--vc-orange)}
+.idea .il{font-family:var(--sans);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--vc-black);margin-bottom:3px;line-height:1.4}
+.idea .il span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--vc-charcoal);margin-left:6px}
 .facts{display:flex;gap:0;margin:13px 0;border:1.5px solid var(--vc-black)}
 .fact{flex:1;min-width:0;overflow-wrap:anywhere;padding:9px 13px;border-right:1.5px solid var(--vc-black)}
 .fact:last-child{border-right:none}

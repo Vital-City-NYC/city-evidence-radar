@@ -36,14 +36,20 @@
     <option value="us">United States</option>
     <option value="intl">Outside the United States</option>
   </select>
+  <select id="tier" data-tip="Show only items at or above a tier.">
+    <option value="">Tier: any</option>
+    <option value="4">Tier: standout only</option>
+    <option value="3">Tier: strong or better</option>
+    <option value="2">Tier: moderate or better</option>
+  </select>
   <select id="added" data-tip="Show only pilots the radar picked up in a recent window.">
     <option value="">Added: any time</option>
     <option value="7">Added: last 7 days</option>
     <option value="30">Added: last 30 days</option>
     <option value="90">Added: last 90 days</option>
   </select>
-  <select id="sort" data-tip="Reorder the list. Top rated orders by tier, best first; the others rank by a single measure.">
-    <option value="score">Sort: top rated</option>
+  <select id="sort" data-tip="Reorder the list. By tier lists standout first, then strong, moderate and limited, best-rated first within each tier. The others rank by a single measure.">
+    <option value="score">Sort: by tier, best first</option>
     <option value="new">Sort: newest</option>
     <option value="novelty">Sort: freshest idea</option>
     <option value="promise">Sort: most promising</option>
@@ -52,6 +58,7 @@
   <span class="chip" id="safetyChip" data-tip="Limits the list to ideas about crime, violence, policing, justice or emergency response.">Public safety only</span>
   <span class="chip" id="spreadChip" data-tip="Shows only ideas that the radar found being tried in two or more places.">Spreading</span>
   <span class="chip" id="evalChip" data-tip="Shows only pilots whose coverage says how results are being measured: a randomized or independent evaluation, agency tracking or early results.">Being evaluated</span>
+  <span class="tierkey" id="tierkey"></span>
   <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>.</span>
   <span class="count" id="count"></span>
 </div></div>
@@ -137,7 +144,7 @@ function buildStats(){
   $('stats').querySelectorAll('.stat.click').forEach(el=>el.onclick=()=>{
     // Reset every filter, then apply just this one, so the list matches the number.
     ['safetyChip','spreadChip','evalChip'].forEach(id=>$(id).classList.remove('on'));
-    ['q','research','topic','theme','region','added'].forEach(id=>$(id).value='');
+    ['q','research','topic','theme','region','tier','added'].forEach(id=>$(id).value='');
     const k=el.dataset.key;
     if(k==='untested')$('research').value='none known'; else if(k!=='all')$(k).classList.add('on');
     ACTIVE_STAT=k; LIMIT=PAGE; render();
@@ -150,7 +157,7 @@ const PAGE=50; let LIMIT=PAGE;
 let ACTIVE_STAT=null;
 const rerender=()=>{ACTIVE_STAT=null;LIMIT=PAGE;render();};
 let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
-['research','topic','theme','region','added','sort'].forEach(id=>$(id).onchange=rerender);
+['research','topic','theme','region','tier','added','sort'].forEach(id=>$(id).onchange=rerender);
 ['safetyChip','spreadChip','evalChip'].forEach(id=>$(id).onclick=function(){this.classList.toggle('on');rerender();});
 $('list').addEventListener('click',e=>{if(e.target.id==='more'){LIMIT+=PAGE;render();}});
 
@@ -169,6 +176,7 @@ function filtered(){
     if(region==='us'&&!isUS(p))return false;
     if(region==='intl'&&(isUS(p)||!known(p.country)))return false;
     if(cutoff&&(p.scored_at||'')<cutoff)return false;
+    if(+$('tier').value&&(TIER_RANK[p.tier]||0)<+$('tier').value)return false;
     if(safety&&!p.public_safety)return false;
     if(evald&&!EVALUATED.has(p.evaluation))return false;
     if($('spreadChip').classList.contains('on')&&!(p.elsewhere||[]).length)return false;
@@ -177,7 +185,7 @@ function filtered(){
   });
 }
 function sorter(sort){
-  const k={score:p=>p.score,new:p=>(p.published||p.scored_at||''),novelty:p=>p.novelty*100+p.score/100,
+  const k={score:p=>(TIER_RANK[p.tier]||0)*1000+p.score,new:p=>(p.published||p.scored_at||''),novelty:p=>p.novelty*100+p.score/100,
     promise:p=>p.promise*100+p.score/100,nyc:p=>p.nyc_applicability*100+p.score/100}[sort];
   return (a,b)=>k(b)>k(a)?1:k(b)<k(a)?-1:0;
 }
@@ -185,7 +193,7 @@ function render(){
   const rows=filtered().sort(sorter($('sort').value));
   const active=[];
   if($('q').value.trim())active.push('search "'+$('q').value.trim()+'"');
-  ['research','topic','theme','region','added'].forEach(id=>{const el=$(id);if(el.value)active.push(el.options[el.selectedIndex].text.replace(/^(Added|Research): /,m=>m.toLowerCase()));});
+  ['research','topic','theme','region','tier','added'].forEach(id=>{const el=$(id);if(el.value)active.push(el.options[el.selectedIndex].text.replace(/^(Added|Research): /,m=>m.toLowerCase()).replace(/^Tier: /,''));});
   if($('safetyChip').classList.contains('on'))active.push('public safety only');
   if($('evalChip').classList.contains('on'))active.push('being evaluated');
   if($('spreadChip').classList.contains('on'))active.push('spreading');
@@ -203,10 +211,13 @@ const TIER_TIP={Standout:'Roughly the top 7%: a genuinely fresh idea that looks 
   Limited:'A routine program, a long shot or a poor fit for New York City.'};
 const LEVEL=['','Very low','Low','Moderate','High','Very high'];
 const TIER_RANK={Standout:4,Strong:3,Moderate:2,Limited:1};
+const ORD={4:'1st',3:'2nd',2:'3rd',1:'4th'};
+const pipsFor=n=>[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
+document.getElementById('tierkey').innerHTML='<b>Four tiers, best first:</b>'+Object.entries(TIER_RANK).map(([t,n])=>`<span data-tip="${esc(TIER_TIP[t])}"><span class="pips">${pipsFor(n)}</span>${t}</span>`).join('');
 function tierbox(p){
   const t=p.tier||'Moderate',n=TIER_RANK[t]||2;
   const pips=[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('');
-  return `<div class="tierbox t${n}" data-tip="${esc(TIER_TIP[t]||'')}"><div class="pips">${pips}</div><div class="tn">${t}</div><div class="tl">tier</div></div>`;
+  return `<div class="tierbox t${n}" data-tip="${esc(TIER_TIP[t]||'')}"><div class="pips">${pips}</div><div class="tn">${t}</div><div class="tl">${ORD[n]} of 4 tiers</div></div>`;
 }
 function meter(label,val,cls,note){
   val=val||0;
@@ -230,7 +241,7 @@ function card(p){
       </div>
       <h2 class="t"><a href="${esc(top.url)}" target="_blank" rel="noopener">${esc(p.program||p.title)}</a></h2>
       <div class="byline">${known(p.place)?esc(p.place):'Place not given in the coverage'}${known(p.country)&&!isUS(p)&&!(p.place||'').includes(p.country)?' · '+esc(p.country):''}${date?' · '+esc(date):''} · ${esc(top.outlet||'')}</div>
-      ${p.idea?`<div class="idea">${esc(p.idea)}</div>`:''}
+      ${p.idea?`<div class="idea"><div class="il">The idea, in one line <span>AI summary of the coverage</span></div>${esc(p.idea)}</div>`:''}
       ${p.what_happened?`<div class="summary">${esc(p.what_happened)}</div>`:''}
       <div class="rigor"><div class="rh">How it's being judged</div>
         <div class="rrow"><span class="rl">Evaluation</span><span><b>${esc(cap(p.evaluation))}.</b> ${esc(p.evaluation_note||'')}</span></div>
