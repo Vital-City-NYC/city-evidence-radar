@@ -5,8 +5,15 @@ All sources are free, no-key APIs/feeds. Each entry is probed and degrades
 gracefully: a dead feed logs a warning and is skipped, never crashes the run.
 """
 
-CONTACT = "josh.greenman@gmail.com"
-UA = f"CityEvidenceRadar/1.0 (mailto:{CONTACT})"
+import os
+
+# Contact info sent to the APIs we call (Crossref asks for one). Default is the
+# project page, so no personal address lives in the code. To join Crossref's
+# faster "polite" pool, set RADAR_CONTACT_EMAIL (e.g. as a repo secret).
+PROJECT_URL = "https://github.com/vitalcity-nyc/city-evidence-radar"
+_email = os.environ.get("RADAR_CONTACT_EMAIL", "").strip()
+UA = (f"CityEvidenceRadar/1.0 (+{PROJECT_URL}; mailto:{_email})" if _email
+      else f"CityEvidenceRadar/1.0 (+{PROJECT_URL})")
 
 # ---------------------------------------------------------------------------
 # arXiv: quantitative urban / policy / society categories
