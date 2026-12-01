@@ -6,7 +6,7 @@
 <title>City Evidence Radar</title>
 <meta name="description" content="A scanner that vets new research for scalable, cost-effective ideas to improve city life, with an emphasis on public safety.">
 <link rel="stylesheet" href="https://use.typekit.net/qqk2vto.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261201c">
 </head>
 <body>
 
@@ -56,7 +56,7 @@
   <span class="chip" id="underChip" data-tip="Studies that found at least a moderate effect on an idea the AI rates as rarely tried or funded (underused rated high or very high). These are the overlooked ideas with evidence behind them.">Promising but underused</span>
   <span class="chip" id="groupChip" data-tip="Groups the ideas under editorial themes, each with a short framing, instead of one ranked list.">Group by theme</span>
   <span class="tierkey" id="tierkey"></span>
-  <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>.</span>
+  <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>. How the radar works behind the scenes is in the <a href="handbook.html">handbook</a>.</span>
   <span class="count" id="count"></span>
 </div></div>
 
@@ -70,7 +70,7 @@
   <p id="gaps" class="gap"></p>
   <h3>About the tiers</h3>
   <p>Tiers are a triage aid, not a verdict. The radar shows tiers rather than exact numbers because an AI rating of an abstract cannot tell a 71 from a 74. They are generated from abstracts only, not full papers, so they can misjudge a study's design, cost or relevance. Always read the linked paper before acting on or publishing anything. The causal-strength label is a heuristic, and a paper's real-world cost depends heavily on local context.</p>
-  <p style="margin-top:18px;color:var(--vc-charcoal)">A Vital City research tool. Built with Claude Code.</p>
+  <p style="margin-top:18px;color:var(--vc-charcoal)">A Vital City research tool. Built with Claude Code. <a href="handbook.html">How it was built and how to maintain it</a>.</p>
 </div></footer>
 
 <div class="ai-pop" id="aipop" onclick="if(event.target===this)this.classList.remove('show')">
