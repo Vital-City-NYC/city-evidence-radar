@@ -6,137 +6,7 @@
 <title>City Evidence Radar</title>
 <meta name="description" content="A scanner that vets new research for scalable, cost-effective ideas to improve city life, with an emphasis on public safety.">
 <link rel="stylesheet" href="https://use.typekit.net/qqk2vto.css">
-<style>
-@font-face{font-family:'GascogneTS';src:url('fonts/GascogneTS-Light.ttf') format('truetype');font-weight:300;font-style:normal;font-display:swap;}
-:root{
-  --vc-black:#050507;--vc-white:#fff;--vc-cloud:#dddddd;--vc-chartreuse:#dde44c;
-  --vc-orange:#ff7c53;--vc-periwinkle:#9b9fbc;--vc-magenta:#e7466d;--vc-charcoal:#707175;
-  --vc-indigo:#394882;--vc-cerulean:#217ebe;--vc-green:#57aa4a;
-  --sans:'halyard-text','Inter','Helvetica Neue',Arial,sans-serif;
-  --serif:'GascogneTS','Source Serif 4',Georgia,serif;
-  --paper:#faf9f6;--line:#e6e4df;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--sans);font-weight:300;color:var(--vc-black);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-
-/* header */
-header.top{border-bottom:3px solid var(--vc-black);background:var(--vc-white)}
-.top .wrap{padding-top:26px;padding-bottom:22px}
-.brandrow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
-.wordmark{font-family:var(--sans);font-weight:900;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
-.wordmark .dot{color:var(--vc-orange)}
-h1.title{font-family:var(--sans);font-weight:900;font-size:clamp(30px,5vw,52px);line-height:1.02;letter-spacing:-.015em;margin-top:14px}
-.title .rad{color:var(--vc-orange)}
-.dek{font-family:var(--serif);font-size:clamp(16px,2.2vw,21px);color:#333;margin-top:12px;max-width:62ch}
-.metaline{margin-top:14px;font-size:12.5px;color:var(--vc-charcoal);font-weight:400}
-.metaline b{color:var(--vc-black);font-weight:700}
-
-/* stats strip */
-.stats{display:flex;gap:0;flex-wrap:wrap;margin-top:20px;border:2px solid var(--vc-black)}
-.stat{flex:1;min-width:120px;padding:12px 16px;border-right:2px solid var(--vc-black)}
-.stat:last-child{border-right:none}
-.stat .n{font-family:var(--serif);font-size:30px;line-height:1}
-.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--vc-charcoal);font-weight:700;margin-top:5px}
-
-/* controls */
-.controls{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-top:0}
-/* On phones the stacked controls fill most of the screen, so let them scroll away */
-@media(max-width:720px){.controls{position:static}}
-.controls .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.search{flex:1;min-width:220px;padding:10px 12px;border:1.5px solid var(--vc-black);background:#fff;font-family:var(--sans);font-size:14px}
-select,.chip{font-family:var(--sans);font-size:13px;padding:9px 11px;border:1.5px solid var(--vc-black);background:#fff;cursor:pointer}
-.chip{user-select:none;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
-.chip.on{background:var(--vc-chartreuse)}
-.count{font-size:13.5px;color:var(--vc-charcoal);font-weight:400;width:100%;padding:4px 6px;margin-left:-6px;transition:background-color 1.2s}
-.count b{color:var(--vc-black)}
-.count.flash{background:var(--vc-chartreuse);transition:none}
-
-/* cards */
-main{padding:26px 0 60px}
-.card{background:#fff;border:1.5px solid var(--vc-black);margin-bottom:16px;padding:20px 22px;position:relative}
-.card .head{display:flex;gap:16px;align-items:flex-start}
-.scorebox{flex:none;width:62px;text-align:center;border:2px solid var(--vc-black);padding:6px 0}
-.scorebox .s{font-family:var(--serif);font-size:30px;line-height:1}
-.scorebox .sl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--vc-charcoal);font-weight:700}
-.cardmain{flex:1;min-width:0}
-.tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
-.tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1px solid var(--vc-black)}
-.tag.safety{background:var(--vc-orange);color:#fff;border-color:var(--vc-orange)}
-.tag.topic{background:var(--vc-black);color:#fff}
-.tag.causal{background:var(--vc-chartreuse)}
-.tag.causal.weak{background:#fff;color:var(--vc-charcoal);border-color:var(--vc-cloud)}
-.tag.src{background:#fff;color:var(--vc-charcoal)}
-h2.t{font-family:var(--sans);font-weight:900;font-size:19px;line-height:1.18;letter-spacing:-.01em}
-h2.t a{text-decoration:none;background:linear-gradient(var(--vc-chartreuse),var(--vc-chartreuse)) 0 100%/0 2px no-repeat;transition:background-size .2s}
-h2.t a:hover{background-size:100% 2px}
-.byline{font-size:12.5px;color:var(--vc-charcoal);font-weight:400;margin-top:5px}
-.idea{font-family:var(--serif);font-size:17px;line-height:1.4;margin:13px 0;padding-left:13px;border-left:3px solid var(--vc-orange)}
-.facts{display:flex;gap:0;margin:13px 0;border:1.5px solid var(--vc-black)}
-.fact{flex:1;min-width:0;overflow-wrap:anywhere;padding:9px 13px;border-right:1.5px solid var(--vc-black)}
-.fact:last-child{border-right:none}
-.fact .fl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--vc-charcoal)}
-.fact .fv{font-family:var(--serif);font-size:16px;line-height:1.25;margin-top:3px}
-.fact.eff .fv{color:var(--vc-black)}
-.summary{font-size:14.5px;margin-bottom:10px}
-.method{font-size:13px;color:#444;background:var(--paper);border:1px solid var(--line);padding:9px 11px;margin-bottom:13px}
-.method b{font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;color:var(--vc-charcoal)}
-.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
-.meter{min-width:0}
-.meter .ml{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--vc-charcoal);display:flex;justify-content:space-between;gap:6px}
-.bar{height:7px;background:var(--vc-cloud);margin-top:4px}
-.bar i{display:block;height:100%;background:var(--vc-cerulean)}
-.meter.eff .bar i{background:var(--vc-orange)}
-.meter.cost .bar i{background:var(--vc-green)}
-.meter.nyc .bar i{background:var(--vc-magenta)}
-.meter.under .bar i{background:var(--vc-indigo)}
-.meter.nov .bar i{background:var(--vc-periwinkle)}
-.note{font-size:11.5px;color:var(--vc-charcoal);margin-top:3px}
-.tag.big{background:var(--vc-orange);color:#fff;border-color:var(--vc-orange)}
-.tag.nul{background:#fff;color:var(--vc-charcoal);border-color:var(--vc-cloud)}
-.tag.under{background:var(--vc-chartreuse)}
-/* theme grouping */
-.theme-head{margin:30px 0 14px;padding-bottom:9px;border-bottom:2px solid var(--vc-black)}
-.theme-head:first-child{margin-top:6px}
-.theme-head h3{font-family:var(--sans);font-weight:900;font-size:22px;letter-spacing:-.01em}
-.theme-head .tb{font-family:var(--serif);font-size:15px;color:#333;margin-top:5px;max-width:75ch}
-.theme-head .tc{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--vc-charcoal);margin-top:6px}
-@media(max-width:720px){.meters{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:430px){.meters{grid-template-columns:1fr}}
-.conf{font-size:11px;color:var(--vc-charcoal);margin-top:12px;font-style:italic}
-.empty{text-align:center;padding:60px 20px;color:var(--vc-charcoal)}
-.more{display:block;margin:26px auto 10px;font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:var(--vc-white);color:var(--vc-black);border:2px solid var(--vc-black);padding:11px 22px;cursor:pointer}
-.more:hover{background:var(--vc-chartreuse)}
-
-/* footer */
-footer{border-top:3px solid var(--vc-black);background:#fff;padding:32px 0 50px;font-size:13px;color:#333}
-footer h3{font-family:var(--sans);font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;margin-top:18px}
-footer p{margin-bottom:8px;max-width:78ch}
-footer a{color:var(--vc-cerulean)}
-.gap{color:var(--vc-charcoal)}
-
-/* AI caution */
-.ai-btn{background:#6b1f2e;color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;cursor:pointer}
-.ai-pop{display:none;position:fixed;inset:0;background:rgba(5,5,7,.55);z-index:100;align-items:center;justify-content:center;padding:20px}
-.ai-pop.show{display:flex}
-.ai-card{background:var(--vc-indigo);color:#fff;max-width:560px;padding:28px;border:2px solid #fff}
-.ai-card h4{font-family:var(--sans);font-weight:900;font-size:18px;margin-bottom:12px}
-.ai-card ul{margin:10px 0 0 18px}
-.ai-card li{margin-bottom:8px;font-size:13.5px}
-.ai-card .x{float:right;cursor:pointer;font-weight:900;font-size:20px;line-height:1}
-.ai-card p{margin-bottom:8px;font-size:13.5px}
-.ai-card .term{margin:12px 0 4px;font-weight:700;font-size:13px}
-.ai-card .term span{font-weight:300;color:var(--vc-chartreuse)}
-.guide-btn{background:var(--vc-black);color:#fff;border:none;font-family:var(--sans);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;cursor:pointer;margin-right:8px}
-/* hover tooltips on controls */
-[data-tip]{position:relative}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 7px);z-index:60;width:250px;max-width:74vw;background:var(--vc-indigo);color:#fff;font-family:var(--sans);font-weight:300;font-size:12px;line-height:1.45;text-transform:none;letter-spacing:0;padding:9px 11px;border:1px solid #fff;white-space:normal;box-shadow:0 4px 14px rgba(5,5,7,.25)}
-[data-tip]:hover::before{content:"";position:absolute;left:16px;top:calc(100% + 1px);border:6px solid transparent;border-bottom-color:var(--vc-indigo);z-index:61}
-.helpline{width:100%;font-size:12.5px;color:var(--vc-charcoal);margin-top:2px}
-.helpline a{color:var(--vc-cerulean);cursor:pointer;text-decoration:underline}
-@media(max-width:640px){.card .head{flex-direction:row}.scorebox{width:54px}.stat{min-width:45%}[data-tip]:hover::after,[data-tip]:hover::before{display:none}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -149,6 +19,7 @@ footer a{color:var(--vc-cerulean)}
   <p class="dek">A standing scan of new research for scalable, cost-effective ideas that could make city life better &mdash; with an emphasis on public safety, filtered to studies with causal evidence.</p>
   <p class="metaline">Updated <b id="updated">—</b> · Scanning <b>NBER · arXiv · 28 peer-reviewed journals · Campbell Collaboration · World Bank · SocArXiv · Urban Institute · J-PAL</b></p>
   <div class="stats" id="stats"></div>
+  <nav class="tabs"><a class="on" href="./">Research findings</a><a href="pilots.html">New ideas being tried</a></nav>
 </div></header>
 
 <div class="controls"><div class="wrap">
@@ -174,6 +45,8 @@ footer a{color:var(--vc-cerulean)}
   <span class="chip on" id="causalChip" data-tip="On by default. Shows only studies whose design can establish cause and effect — randomized controlled trials and strong quasi-experimental designs. Turn off to also see observational and descriptive work.">Causal evidence only</span>
   <span class="chip" id="safetyChip" data-tip="Limits the list to ideas about crime, violence, policing, justice or emergency response. Off by default, so other topics show too.">Public safety only</span>
   <span class="chip" id="nullChip" data-tip="Hides studies that found no significant or only negligible effect, so the list shows ideas with demonstrated promise.">Hide null results</span>
+  <span class="chip" id="peerChip" data-tip="Shows only studies published in peer-reviewed journals or peer-reviewed systematic reviews. Hides working papers, preprints and organization reports.">Peer reviewed only</span>
+  <span class="chip" id="preregChip" data-tip="Shows only studies whose abstract reports a pre-registered design or a trial registration number. Many registered studies do not say so in the abstract, so this list is incomplete.">Pre-registered only</span>
   <span class="chip" id="groupChip" data-tip="Groups the ideas under editorial themes, each with a short framing, instead of one ranked list.">Group by theme</span>
   <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>.</span>
   <span class="count" id="count"></span>
@@ -198,7 +71,7 @@ footer a{color:var(--vc-cerulean)}
     <h4>⚠ A note on artificial intelligence in this tool</h4>
     <p>This radar uses an artificial intelligence (AI) model to triage research. Please keep in mind:</p>
     <ul>
-      <li>Every summary, score, method note and causal-strength label is <b>generated by AI from the abstract only</b>, not the full paper. Treat them as a starting point, not ground truth.</li>
+      <li>Peer-review status comes from the source, not the AI. Every summary, score, method label, pre-registration flag, weakness note and causal-strength label is <b>generated by AI from the abstract only</b>, not the full paper. Treat them as a starting point, not ground truth.</li>
       <li>The model can misread findings, overstate or understate cost and scalability or misclassify a study's research design.</li>
       <li>Every rating — effect size, scalability, cost, New York City applicability, how underused or fresh an idea is, and which theme it belongs to — is a judgment call the model makes. Reasonable people, and the authors, may disagree, especially on whether an idea is underused.</li>
       <li>Coverage is partial: the Social Science Research Network (SSRN) and several think tanks block automated access and are not included (see footer).</li>
@@ -234,6 +107,9 @@ footer a{color:var(--vc-cerulean)}
     <div class="term">Themes and grouping</div>
     <p>Each idea is sorted into one editorial theme, such as reentry, domestic violence or schools. Turn on "Group by theme" to read the ideas as bundles, each with a short framing, rather than as a single ranked list. "Hide null results" drops studies that found no meaningful effect.</p>
 
+    <div class="term">Methodology and rigor <span>— on every card</span></div>
+    <p>Each study card has a panel covering six things. <b>Peer review</b> comes from where the study appeared: journals and Campbell systematic reviews are peer reviewed, while National Bureau of Economic Research (NBER) and World Bank working papers, arXiv and SocArXiv preprints and Urban Institute reports are not (yet). <b>Method</b> names the specific technique, such as a randomized trial, difference-in-differences or regression discontinuity, along with its evidence tier and what that tier can prove. <b>Pre-registered</b> says whether the abstract reports a registered design or trial number; most abstracts are silent, so "not mentioned" does not mean it was not registered. The panel also describes <b>how the study was done</b> (comparison, data, setting, sample size, follow-up), names its <b>main weakness</b> and gives the AI's <b>confidence</b> in its read. "Peer reviewed only" and "Pre-registered only" filter on the first and third.</p>
+
     <div class="term">The evidence tiers</div>
     <p>A randomized controlled trial assigns people or places to a program or a comparison group at random, the strongest test of cause and effect. A strong quasi-experimental design mimics that comparison using real-world variation, and a rigorous systematic review pools many such studies. Observational and descriptive work, shown only when the causal filter is off, can point to promising ideas but cannot prove they cause the result.</p>
   </div>
@@ -243,6 +119,13 @@ footer a{color:var(--vc-cerulean)}
 let PAPERS=[],META={};
 const $=id=>document.getElementById(id);
 const STRONG=new Set(['RCT','strong quasi-experimental']);
+const DESIGN={
+  'RCT':['Randomized controlled trial','People or places were assigned to the program or a comparison group at random, the strongest test of cause and effect.'],
+  'strong quasi-experimental':['Strong quasi-experiment','Compares like with like using real-world variation, such as a policy that reached some places first; it can show cause and effect if its assumptions hold. Rigorous reviews that pool such studies also get this label.'],
+  'observational':['Observational','Tracks associations while adjusting for other factors. It can suggest, but not prove, that the idea caused the result.'],
+  'descriptive':['Descriptive','Measures or describes a problem or a program. It does not test whether the idea works.'],
+  'non-empirical':['No new data','A theory piece, commentary or review without new evidence of its own.']
+};
 
 let THEMES=[],THEMEMAP={};
 fetch('papers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
@@ -275,7 +158,7 @@ const PAGE=50; let LIMIT=PAGE;
 const rerender=()=>{LIMIT=PAGE;render();};
 let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
 $('topic').onchange=rerender; $('sort').onchange=rerender; $('theme').onchange=rerender; $('added').onchange=rerender;
-['causalChip','safetyChip','nullChip','groupChip'].forEach(id=>
+['causalChip','safetyChip','nullChip','peerChip','preregChip','groupChip'].forEach(id=>
   $(id).onclick=function(){this.classList.toggle('on');rerender();});
 $('list').addEventListener('click',e=>{if(e.target.id==='more'){LIMIT+=PAGE;render();}});
 
@@ -291,6 +174,8 @@ function filtered(){
     if(causalOnly&&!STRONG.has(p.causal_strength))return false;
     if(safetyOnly&&!p.public_safety)return false;
     if(hideNull&&(p.effect_magnitude||0)<2)return false;
+    if($('peerChip').classList.contains('on')&&p.peer_review!=='peer reviewed')return false;
+    if($('preregChip').classList.contains('on')&&p.preregistered!=='yes')return false;
     if(topic&&p.topic!==topic)return false;
     if(theme&&p.theme!==theme)return false;
     if(cutoff&&(p.scored_at||'')<cutoff)return false;
@@ -312,6 +197,8 @@ function render(){
   if($('causalChip').classList.contains('on'))active.push('causal evidence only');
   if($('safetyChip').classList.contains('on'))active.push('public safety only');
   if($('nullChip').classList.contains('on'))active.push('null results hidden');
+  if($('peerChip').classList.contains('on'))active.push('peer reviewed only');
+  if($('preregChip').classList.contains('on'))active.push('pre-registered only');
   ['topic','theme','added'].forEach(id=>{const el=$(id);if(el.value)active.push(el.options[el.selectedIndex].text.replace(/^Added: /,'added '));});
   const c=$('count'), prev=c.dataset.n;
   c.innerHTML='<b>'+rows.length+'</b> of '+PAPERS.length+' ideas shown'+(active.length?' · Filtered to: '+esc(active.join(', ')):'');
@@ -351,6 +238,8 @@ function card(p){
         ${p.public_safety?'<span class="tag safety">Public safety</span>':''}
         ${(p.topic&&p.topic!=='public safety')?`<span class="tag topic">${esc(p.topic)}</span>`:''}
         <span class="tag causal ${weak}">${esc(p.causal_strength)}</span>
+        ${p.peer_review==='peer reviewed'?'<span class="tag place">Peer reviewed</span>':'<span class="tag studied">Not peer reviewed</span>'}
+        ${p.preregistered==='yes'?'<span class="tag under">Pre-registered</span>':''}
         ${(p.effect_magnitude||0)>=4?'<span class="tag big">Large effect</span>':''}
         ${(p.effect_magnitude||0)<=1?'<span class="tag nul">No effect found</span>':''}
         ${(p.underused||0)>=4?'<span class="tag under">Underused</span>':''}
@@ -364,7 +253,7 @@ function card(p){
         <div class="fact"><div class="fl">People reached</div><div class="fv">${esc(p.reach||'—')}</div></div>
       </div>`:''}
       ${p.summary?`<div class="summary">${esc(p.summary)}</div>`:''}
-      ${p.method?`<div class="method"><b>How it was done — </b>${esc(p.method)}</div>`:''}
+      ${rigor(p)}
       <div class="meters">
         ${meter('Effect / promise',p.effect_magnitude,'eff',p.effect_magnitude_note)}
         ${meter('Scalability',p.scalability,'scal',p.scalability_note)}
@@ -373,8 +262,23 @@ function card(p){
         ${meter('Underused',p.underused,'under',p.underused_note)}
         ${meter('Fresh angle',p.novelty,'nov',p.novelty_note)}
       </div>
-      <div class="conf">AI confidence in this read: ${esc(p.confidence)} · <a href="${url}" target="_blank" rel="noopener" style="color:var(--vc-cerulean)">open the study →</a></div>
+      <div class="conf">Read by AI from the abstract only · <a href="${url}" target="_blank" rel="noopener" style="color:var(--vc-cerulean)">open the study →</a></div>
     </div></div></div>`;
+}
+const PEER={'peer reviewed':'Peer reviewed','not yet':'Not peer reviewed','check':'Check the source'};
+const cap=s=>(s||'').charAt(0).toUpperCase()+(s||'').slice(1);
+function rigor(p){
+  const d=DESIGN[p.causal_strength]||[p.causal_strength||'Not classified',''];
+  const m=(p.method||'').trim();
+  const noMethod=!m||/^not (stated|described)/i.test(m);
+  return `<div class="rigor"><div class="rh">Methodology and rigor</div>
+    <div class="rrow"><span class="rl">Peer review</span><span><b>${esc(PEER[p.peer_review]||'Unknown')}.</b> ${esc(p.peer_review_note||'')}</span></div>
+    <div class="rrow"><span class="rl">Method</span><span>${p.method_type&&p.method_type.toLowerCase()!==d[0].toLowerCase()?`<b>${esc(cap(p.method_type))}.</b> Evidence tier: <b>${esc(d[0].toLowerCase())}</b>. `:`<b>${esc(d[0])}.</b> `}${esc(d[1])}</span></div>
+    <div class="rrow"><span class="rl">Pre-registered</span><span>${p.preregistered==='yes'?'<b>Yes.</b> The abstract reports a pre-registered design or a trial registration, which guards against picking results after the fact.':(p.preregistered?'<b>Not mentioned in the abstract.</b> Most abstracts do not say either way, so check the paper or a trial registry.':'Not yet assessed.')}</span></div>
+    <div class="rrow"><span class="rl">How it was done</span><span>${noMethod?'The abstract does not describe the method. Open the study to check it.':esc(m)}</span></div>
+    <div class="rrow"><span class="rl">Main weakness</span><span>${p.rigor_note?esc(p.rigor_note):'Not yet assessed.'}</span></div>
+    <div class="rrow"><span class="rl">Confidence</span><span>The AI rated its own confidence in this read as <b>${esc(p.confidence||'low')}</b>.</span></div>
+  </div>`;
 }
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 </script>

@@ -18,6 +18,22 @@ DST = "docs/papers.json"
 DROP_FIELDS = {"abstract", "default_topic"}
 
 
+def peer_review(p):
+    """Peer-review status follows from where the item came from, not from the AI."""
+    t, src, venue = p.get("source_type"), p.get("source", ""), p.get("venue") or p.get("source", "")
+    if t == "journal":
+        return "peer reviewed", f"Published in {venue}, a peer-reviewed journal."
+    if t == "review":
+        return "peer reviewed", f"A {src} systematic review, which goes through peer review."
+    if t == "working_paper":
+        return "not yet", f"A {src} working paper. It may later appear in a peer-reviewed journal."
+    if t == "preprint":
+        return "not yet", f"A preprint posted to {src}, which does not peer review."
+    if src == "J-PAL":
+        return "check", "A J-PAL summary of an evaluation. Check the underlying paper's status."
+    return "not yet", f"A report from {src}, not a peer-reviewed journal."
+
+
 def norm(title):
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
 
@@ -39,6 +55,8 @@ def main():
 
     slim = [{k: v for k, v in p.items() if k not in DROP_FIELDS}
             for p in best.values()]
+    for p in slim:
+        p["peer_review"], p["peer_review_note"] = peer_review(p)
     slim.sort(key=lambda p: p.get("score", 0), reverse=True)
 
     if not slim:

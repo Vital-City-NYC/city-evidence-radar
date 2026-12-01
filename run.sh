@@ -24,10 +24,13 @@ SITE_URL="${RADAR_SITE_URL:-}"
   echo "-- fetch --";  "$PY" -m scanner.fetch
   echo "-- score --";  "$PY" -m scanner.score
   echo "-- publish --"; "$PY" -m scanner.publish
+  # New ideas being tried (news of city pilots). Its own failure shouldn't stop
+  # the research data from publishing; a broken source still fails the run below.
+  echo "-- pilots --";  "$PY" -m scanner.pilots || echo "pilots FAIL" >> logs/fetch_problems.txt
 
   # commit + push updated data (account/remote configured at deploy time)
-  if [ -n "$(git status --porcelain data/papers.json docs/papers.json)" ]; then
-    git add data/papers.json docs/papers.json
+  if [ -n "$(git status --porcelain data/papers.json docs/papers.json data/pilots.json docs/pilots.json)" ]; then
+    git add data/papers.json docs/papers.json data/pilots.json docs/pilots.json
     git commit -q -m "Radar refresh $STAMP [skip ci]" || true
     # Push with rebase-and-retry so a concurrent commit landing during the run
     # never silently drops the scored data. If it still can't push after the

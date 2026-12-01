@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New ideas being tried · City Evidence Radar</title>
+<meta name="description" content="New policies and programs that cities are piloting, especially ones research has not yet tested.">
+<link rel="stylesheet" href="https://use.typekit.net/qqk2vto.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brandrow" style="justify-content:flex-end">
+    <button class="guide-btn" onclick="document.getElementById('guidepop').classList.add('show')">How to read this</button>
+    <button class="ai-btn" onclick="document.getElementById('aipop').classList.add('show')">⚠ AI caution</button>
+  </div>
+  <h1 class="title">City Evidence <span class="rad">Radar</span></h1>
+  <p class="dek">New policies and programs that cities, counties and states are piloting or launching, in the United States and abroad. The default view shows ideas that research has not yet settled.</p>
+  <p class="metaline">Updated <b id="updated">—</b> · Scanning <b>Google News pilot coverage · Route Fifty · Stateline · The Trace · The Marshall Project · Chalkbeat · Cities Today · Eurocities · and more</b></p>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs"><a href="./">Research findings</a><a class="on" href="pilots.html">New ideas being tried</a></nav>
+</div></header>
+
+<div class="controls"><div class="wrap">
+  <input class="search" id="q" placeholder="Search programs, places, topics…" data-tip="Searches the program name, place, the one-line idea, what happened, the evaluation notes, topic and the outlets that covered it.">
+  <select id="research" data-tip="What rigorous research generally exists on this kind of idea, as judged by the AI from its general knowledge. The default hides ideas that are already well studied.">
+    <option value="open">Research: not yet settled</option>
+    <option value="none known">Research: none known</option>
+    <option value="">Research: any</option>
+  </select>
+  <select id="topic" data-tip="Narrow to one area, such as public safety, housing, health or transit."><option value="">All topics</option></select>
+  <select id="theme" data-tip="Bundle ideas into editorial themes, such as reentry, domestic violence or schools."><option value="">All themes</option></select>
+  <select id="region" data-tip="Limit to pilots in the United States or elsewhere.">
+    <option value="">Anywhere</option>
+    <option value="us">United States</option>
+    <option value="intl">Outside the United States</option>
+  </select>
+  <select id="added" data-tip="Show only pilots the radar picked up in a recent window.">
+    <option value="">Added: any time</option>
+    <option value="7">Added: last 7 days</option>
+    <option value="30">Added: last 30 days</option>
+    <option value="90">Added: last 90 days</option>
+  </select>
+  <select id="sort" data-tip="Reorder the list. Top score blends every rating; the others rank by a single measure.">
+    <option value="score">Sort: top score</option>
+    <option value="new">Sort: newest</option>
+    <option value="novelty">Sort: freshest idea</option>
+    <option value="promise">Sort: most promising</option>
+    <option value="nyc">Sort: most ready for New York</option>
+  </select>
+  <span class="chip" id="safetyChip" data-tip="Limits the list to ideas about crime, violence, policing, justice or emergency response.">Public safety only</span>
+  <span class="chip" id="spreadChip" data-tip="Shows only ideas that the radar found being tried in two or more places.">Spreading</span>
+  <span class="chip" id="evalChip" data-tip="Shows only pilots whose coverage says how results are being measured: a randomized or independent evaluation, agency tracking or early results.">Being evaluated</span>
+  <span class="helpline">Hover any control for a quick note, or read the full <a onclick="document.getElementById('guidepop').classList.add('show')">guide to this page</a>.</span>
+  <span class="count" id="count"></span>
+</div></div>
+
+<main><div class="wrap" id="list"><div class="empty">Loading pilots…</div></div></main>
+
+<footer><div class="wrap">
+  <h3>How this works</h3>
+  <p>Each weekly run collects news coverage of new government programs: Google News searches for pilot and launch language in its United States and United Kingdom editions, plus the feeds of outlets that cover city policy, justice, housing, schools and transit. An artificial intelligence (AI) model reads each headline and feed summary, keeps only items that report a specific program a government body (or a partner) has launched, is piloting, has approved or is expanding, and rates it. Reports of the same program in the same place are folded into one card that lists every outlet.</p>
+  <p>The score, from 0 to 100, puts the most weight on how fresh and how promising an idea is, then on how ready it is for New York City and how far it could scale. Public-safety ideas and ideas with no known research get a small lift.</p>
+  <h3>How rigor is handled here</h3>
+  <p>These are programs, not studies, so most have no evidence yet. Every card says how, or whether, the program's results are being measured, names the outcome that would show whether it works and describes what research exists on this kind of idea. The research rating is the AI's general judgment, not a literature search, and it never names specific studies. For ideas with tested evidence, see the research findings tab.</p>
+  <h3>Sources</h3>
+  <p id="gaps" class="gap"></p>
+  <p style="margin-top:18px;color:var(--vc-charcoal)">A Vital City research tool. Built with Claude Code.</p>
+</div></footer>
+
+<div class="ai-pop" id="aipop" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="ai-card">
+    <span class="x" onclick="document.getElementById('aipop').classList.remove('show')">×</span>
+    <h4>⚠ A note on artificial intelligence in this tool</h4>
+    <p>This page uses an artificial intelligence (AI) model to sort news coverage. Please keep in mind:</p>
+    <ul>
+      <li>Every card is <b>generated by AI from a headline and a short feed summary</b>, not the full article. Details such as stage, scale or cost can be wrong or missing.</li>
+      <li>The research rating reflects the model's general knowledge of the field. It can miss recent studies or overstate how untested an idea is.</li>
+      <li>Each rating (freshness, promise, scalability, readiness for New York City) is a judgment call the model makes.</li>
+      <li>Coverage is uneven: places with active local news and English-language outlets show up more often.</li>
+      <li><b>Always open the original reporting</b> and confirm with the government body before citing, publishing or acting on anything here.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="ai-pop" id="guidepop" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="ai-card" style="max-width:600px;max-height:84vh;overflow:auto">
+    <span class="x" onclick="document.getElementById('guidepop').classList.remove('show')">×</span>
+    <h4>How to read this page</h4>
+    <p>Every week the radar collects news about programs that governments are trying for the first time, then rates each one. Here is what the controls and labels mean.</p>
+    <div class="term">Research <span>— "not yet settled" by default</span></div>
+    <p>Shows programs where the AI judges that rigorous research on this kind of idea is either absent or early and mixed. Choose "none known" for the least-tested ideas, or "any" to include well-studied ones too.</p>
+    <div class="term">Stage</div>
+    <p>Proposed, approved, pilot running, launched, expanding or ended, as the coverage describes it.</p>
+    <div class="term">How it's being judged <span>— on every card</span></div>
+    <p>Says whether the coverage mentions a randomized or independent evaluation, agency tracking or early results, or nothing at all. It also names the outcome that would show whether the program works and summarizes what research exists on this kind of idea.</p>
+    <div class="term">The four ratings <span>— each from 1 to 5</span></div>
+    <p>Fresh idea is how few places have tried this approach. Promise is how plausibly it could deliver meaningful benefits at reasonable cost. Scalability is how readily it could grow citywide. Ready for New York is how directly the city could adopt it, including whether it already does something similar.</p>
+    <div class="term">Spreading</div>
+    <p>When the radar finds the same core idea in several places, such as police drones sent ahead of officers to 911 calls, it shows one card for the idea and lists the other places, with links. "Spreading" filters to those ideas.</p>
+    <div class="term">Reported by</div>
+    <p>Every outlet whose coverage the radar matched to this program, with links. The headline links to the top-rated report.</p>
+  </div>
+</div>
+
+<script>
+let PILOTS=[],THEMES=[];
+const $=id=>document.getElementById(id);
+const EVALUATED=new Set(['randomized evaluation','independent evaluation','agency tracking results','early results reported']);
+const RESEARCH_TAG={'none known':['untested','No research yet'],'early or mixed':['','Early or mixed research'],'well studied':['studied','Well studied']};
+
+fetch('pilots.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  PILOTS=d.pilots||[]; THEMES=d.themes||[];
+  $('updated').textContent=(d.generated_at||'').slice(0,10);
+  $('gaps').textContent='Indexing: '+(d.sources||'')+'.';
+  buildStats(); buildSelect('topic',[...new Set(PILOTS.map(p=>p.topic))].sort().map(t=>[t,t]),'All topics');
+  const present=new Set(PILOTS.map(p=>p.theme));
+  buildSelect('theme',THEMES.filter(t=>present.has(t.key)).map(t=>[t.key,t.label]),'All themes');
+  render();
+}).catch(()=>{$('list').innerHTML='<div class="empty">The pilot list did not load. Refresh the page to try again.</div>';});
+
+function buildStats(){
+  const untested=PILOTS.filter(p=>p.research_status==='none known').length;
+  const evald=PILOTS.filter(p=>EVALUATED.has(p.evaluation)).length;
+  const safety=PILOTS.filter(p=>p.public_safety).length;
+  const places=new Set(PILOTS.flatMap(p=>[p.place,...(p.elsewhere||[]).map(e=>e.place)]).filter(known)).size;
+  const s=[[PILOTS.length,'programs tracked'],[untested,'no research yet'],[evald,'being evaluated'],[safety,'public-safety'],[places,'places']];
+  $('stats').innerHTML=s.map(x=>`<div class="stat"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+}
+function buildSelect(id,opts,all){$(id).innerHTML=`<option value="">${all}</option>`+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');}
+
+const PAGE=50; let LIMIT=PAGE;
+const rerender=()=>{LIMIT=PAGE;render();};
+let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
+['research','topic','theme','region','added','sort'].forEach(id=>$(id).onchange=rerender);
+['safetyChip','spreadChip','evalChip'].forEach(id=>$(id).onclick=function(){this.classList.toggle('on');rerender();});
+$('list').addEventListener('click',e=>{if(e.target.id==='more'){LIMIT+=PAGE;render();}});
+
+const known=s=>!!s&&!/unknown|not stated|not given|not specified|unnamed/i.test(s);
+const isUS=p=>/^(united states|usa|us|u\.s\.)\b/i.test((p.country||'').trim());
+function filtered(){
+  const q=$('q').value.toLowerCase().trim(), research=$('research').value, topic=$('topic').value,
+    theme=$('theme').value, region=$('region').value, days=+$('added').value;
+  const cutoff=days?new Date(Date.now()-days*864e5).toISOString().slice(0,10):'';
+  const safety=$('safetyChip').classList.contains('on'), evald=$('evalChip').classList.contains('on');
+  return PILOTS.filter(p=>{
+    if(research==='open'&&p.research_status==='well studied')return false;
+    if(research==='none known'&&p.research_status!=='none known')return false;
+    if(topic&&p.topic!==topic)return false;
+    if(theme&&p.theme!==theme)return false;
+    if(region==='us'&&!isUS(p))return false;
+    if(region==='intl'&&(isUS(p)||!known(p.country)))return false;
+    if(cutoff&&(p.scored_at||'')<cutoff)return false;
+    if(safety&&!p.public_safety)return false;
+    if(evald&&!EVALUATED.has(p.evaluation))return false;
+    if($('spreadChip').classList.contains('on')&&!(p.elsewhere||[]).length)return false;
+    if(q){const b=[p.family,...(p.elsewhere||[]).map(e=>e.place+' '+e.program),p.program,p.place,p.country,p.idea,p.what_happened,p.evaluation_note,p.topic,...(p.coverage||[]).map(c=>c.outlet+' '+c.title)].join(' ').toLowerCase();if(!b.includes(q))return false;}
+    return true;
+  });
+}
+function sorter(sort){
+  const k={score:p=>p.score,new:p=>(p.published||p.scored_at||''),novelty:p=>p.novelty*100+p.score/100,
+    promise:p=>p.promise*100+p.score/100,nyc:p=>p.nyc_applicability*100+p.score/100}[sort];
+  return (a,b)=>k(b)>k(a)?1:k(b)<k(a)?-1:0;
+}
+function render(){
+  const rows=filtered().sort(sorter($('sort').value));
+  const active=[];
+  if($('q').value.trim())active.push('search "'+$('q').value.trim()+'"');
+  ['research','topic','theme','region','added'].forEach(id=>{const el=$(id);if(el.value)active.push(el.options[el.selectedIndex].text.replace(/^(Added|Research): /,m=>m.toLowerCase()));});
+  if($('safetyChip').classList.contains('on'))active.push('public safety only');
+  if($('evalChip').classList.contains('on'))active.push('being evaluated');
+  if($('spreadChip').classList.contains('on'))active.push('spreading');
+  $('count').innerHTML='<b>'+rows.length+'</b> of '+PILOTS.length+' programs shown'+(active.length?' · Filtered to: '+esc(active.join(', ')):'');
+  if(!rows.length){$('list').innerHTML='<div class="empty">No programs match these filters. Try turning off a filter or clearing the search.</div>';return;}
+  let html=rows.slice(0,LIMIT).map(card).join('');
+  const left=rows.length-LIMIT;
+  if(left>0)html+=`<button class="more" id="more">Show ${Math.min(PAGE,left)} more (${left} left)</button>`;
+  $('list').innerHTML=html;
+}
+function meter(label,val,cls,note){
+  val=val||0;
+  return `<div class="meter ${cls}"><div class="ml"><span>${label}</span><span>${val}/5</span></div><div class="bar"><i style="width:${val/5*100}%"></i></div>${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
+}
+function card(p){
+  const cov=p.coverage||[];
+  const top=cov[0]||{url:p.url,outlet:p.outlet};
+  const rt=RESEARCH_TAG[p.research_status]||['',p.research_status];
+  const date=p.published||p.scored_at||'';
+  return `<div class="card"><div class="head">
+    <div class="scorebox"><div class="s">${p.score}</div><div class="sl">score</div></div>
+    <div class="cardmain">
+      <div class="tags">
+        ${p.public_safety?'<span class="tag safety">Public safety</span>':''}
+        ${(p.elsewhere||[]).length?`<span class="tag untested">Tried in ${p.elsewhere.length+1} places</span>`:''}
+        <span class="tag stage">${esc(p.stage)}</span>
+        <span class="tag ${rt[0]}">${esc(rt[1])}</span>
+        ${(p.topic&&p.topic!=='public safety')?`<span class="tag topic">${esc(p.topic)}</span>`:''}
+        ${known(p.place)?`<span class="tag place">${esc(p.place)}</span>`:''}
+      </div>
+      <h2 class="t"><a href="${esc(top.url)}" target="_blank" rel="noopener">${esc(p.program||p.title)}</a></h2>
+      <div class="byline">${known(p.place)?esc(p.place):'Place not given in the coverage'}${known(p.country)&&!isUS(p)&&!(p.place||'').includes(p.country)?' · '+esc(p.country):''}${date?' · '+esc(date):''} · ${esc(top.outlet||'')}</div>
+      ${p.idea?`<div class="idea">${esc(p.idea)}</div>`:''}
+      ${p.what_happened?`<div class="summary">${esc(p.what_happened)}</div>`:''}
+      <div class="rigor"><div class="rh">How it's being judged</div>
+        <div class="rrow"><span class="rl">Evaluation</span><span><b>${esc(cap(p.evaluation))}.</b> ${esc(p.evaluation_note||'')}</span></div>
+        <div class="rrow"><span class="rl">What would show it works</span><span>${esc(p.what_to_watch||'Not stated.')}</span></div>
+        <div class="rrow"><span class="rl">Research so far</span><span><b>${esc(cap(p.research_status))}.</b> ${esc(p.research_note||'')} <i>(AI's general judgment, not a literature search.)</i></span></div>
+        <div class="rrow"><span class="rl">Confidence</span><span>The AI rated its own confidence in this read as <b>${esc(p.confidence||'low')}</b>.</span></div>
+      </div>
+      <div class="meters">
+        ${meter('Fresh idea',p.novelty,'nov',p.novelty_note)}
+        ${meter('Promise',p.promise,'prom',p.promise_note)}
+        ${meter('Scalability',p.scalability,'scal','')}
+        ${meter('Ready for New York',p.nyc_applicability,'nyc',p.nyc_note)}
+      </div>
+      ${(p.elsewhere||[]).length?`<div class="cover"><b>Same idea elsewhere (${esc(p.family)}):</b> ${p.elsewhere.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener" title="${esc(e.program)} · ${esc(e.outlet)}">${esc(e.place)}</a> (${esc(e.stage)})`).join(', ')}</div>`:''}
+      <div class="cover">Reported by: ${cov.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title)}">${esc(c.outlet)}</a>`).join(', ')}</div>
+      <div class="conf">Read by AI from a headline and feed summary · open the original reporting before relying on it</div>
+    </div></div></div>`;
+}
+const cap=s=>(s||'').charAt(0).toUpperCase()+(s||'').slice(1);
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+</script>
+</body>
+</html>

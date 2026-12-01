@@ -152,3 +152,57 @@ score only new items and cost pennies. Every run logs its token use and estimate
 - `run.sh` — orchestrator (fetch → score → publish → push → digest)
 - `site/` — the web app (reads `papers.json`)
 - `data/papers.json` — the scored archive (source of truth)
+
+
+## Methodology and rigor on every study card
+
+Each study card carries a "Methodology and rigor" panel:
+
+- **Peer review** (`peer_review`, set in `scanner/publish.py` from the source, not by AI):
+  journal articles and Campbell systematic reviews are peer reviewed; NBER and World Bank
+  working papers, arXiv and SocArXiv preprints and Urban Institute reports are not (yet);
+  J-PAL summaries are marked "check the source".
+- **Method** (`method_type`, AI): the specific technique, from a fixed list (randomized
+  controlled trial, difference-in-differences, regression discontinuity, instrumental
+  variables, synthetic control, event study or interrupted time series, other natural
+  experiment, matching, systematic review or meta-analysis, regression with controls,
+  cost-benefit or simulation model, qualitative, descriptive or survey, theory), shown
+  with the evidence tier and what that tier can prove.
+- **Pre-registered** (`preregistered`, AI): "yes" only when the abstract explicitly
+  reports a pre-registered design or a trial registration number. Otherwise "not
+  mentioned", which does not mean the study was not registered. A keyword search was
+  rejected because it matched trauma registries, census registration and voter
+  preregistration.
+- **How it was done:** comparison, data, setting, sample size and follow-up, as far as
+  the abstract says.
+- **Main weakness** (`rigor_note`, AI): the single biggest threat to the finding.
+- **Confidence:** the model's own confidence in its read.
+
+The page has "Peer reviewed only" and "Pre-registered only" filters. `scanner/rigor.py` backfilled the weakness note, method type, pre-registration flag and
+fuller method descriptions for studies scored before this panel existed. New studies get both
+from the main scoring prompt.
+
+## New ideas being tried (`scanner/pilots.py`, `docs/pilots.html`)
+
+A second stream tracks programs that governments are piloting or launching, especially
+ones research has not yet tested.
+
+- **Sources:** Google News searches for pilot and launch language (United States and
+  United Kingdom editions, last seven days each run) plus the open feeds of Route Fifty,
+  Smart Cities Dive, Cities Today, Reasons to be Cheerful, The Trace, Stateline, the
+  National League of Cities, the OECD Observatory of Public Sector Innovation, Eurocities,
+  Shelterforce, The Marshall Project, Streetsblog USA, Results for America, The 74 and
+  Chalkbeat. Bloomberg Cities, Harvard's Data-Smart City Solutions, Governing, GovTech,
+  Next City, Apolitical, Pew and the Council on Criminal Justice block automated access
+  or publish no feed.
+- **Reading:** Claude Haiku reads each headline and feed summary (not the full article),
+  keeps only items reporting a specific program a government body or partner has
+  launched, is piloting, approved or is expanding, and records the place, stage, how
+  results are being measured, the outcome that would show it works, what research exists
+  on this kind of idea (general judgment, never naming studies) and four 1-5 ratings.
+- **Score (0-100):** novelty 30 + promise 25 + New York City readiness 20 + scalability 15,
+  plus 7 for public safety and 5 when no research is known, minus 5 for low confidence.
+- **Folding:** reports of the same program in the same place become one card listing
+  every outlet.
+- **Cost:** a 30-day seed of about 840 items cost well under a dollar; weekly runs read
+  only new items.

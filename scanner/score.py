@@ -76,7 +76,24 @@ gives no quantified effect, return "Not quantified in abstract".
 - "reach": how many people/units the study covered, as a short phrase with the number and \
 unit (e.g. "1,156 parolees", "~30,000 court cases", "12 cities over 6 years", \
 "8 RCTs, 11,000 students"). If not stated, return "Not stated in abstract".
-- "method": one sentence on how it was conducted (design, data, setting, sample size if stated).
+- "method": one or two sentences on how the study was conducted: the design, what it \
+was compared against (control group, comparison places, before/after), the data, the \
+setting, the sample size and the follow-up period, as far as the abstract states them. \
+If the abstract does not describe the method, return "Not described in abstract".
+- "method_type": the study's main method, one of ["randomized controlled trial", "difference-in-differences", "regression discontinuity", \
+"instrumental variables", "synthetic control", "event study or interrupted time series", \
+"other natural experiment", "matching or propensity scores", "systematic review or meta-analysis", \
+"regression with controls", "cost-benefit or simulation model", "qualitative", \
+"descriptive or survey", "theory or commentary"].
+- "preregistered": "yes" ONLY if the abstract explicitly says the study, trial or analysis \
+plan was pre-registered or gives a trial registration number (e.g. AEARCTR-, NCT, ISRCTN, \
+OSF registration). Otherwise "not mentioned". Beware look-alikes that are not study \
+registration: voter preregistration, disease or trauma registries, census registration.
+- "rigor_note": one plain-English sentence on the single biggest limitation or threat to \
+the finding (e.g. "No comparison group, so the drop may reflect citywide trends", \
+"Small sample of 40 people", "Outcomes are self-reported", "Only six months of follow-up", \
+"Results from one rural county may not carry to a big city"). If the abstract is too thin \
+to judge rigor, say what is missing.
 - "causal_strength": one of {causal}. Use "RCT" only for randomized experiments; \
 "strong quasi-experimental" for credible diff-in-diff / RD / IV / natural experiments; \
 "observational" for controlled correlational; "descriptive" for descriptive/measurement; \
@@ -241,6 +258,9 @@ def main():
                 "effect_size": txt("effect_size"),
                 "reach": txt("reach"),
                 "method": txt("method"),
+                "rigor_note": txt("rigor_note"),
+                "method_type": txt("method_type"),
+                "preregistered": "yes" if txt("preregistered").lower() == "yes" else "not mentioned",
                 "causal_strength": txt("causal_strength") or "non-empirical",
                 "effect_magnitude": num("effect_magnitude"),
                 "effect_magnitude_note": txt("effect_magnitude_note"),
