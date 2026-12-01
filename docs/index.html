@@ -104,6 +104,8 @@ h2.t a:hover{background-size:100% 2px}
 @media(max-width:430px){.meters{grid-template-columns:1fr}}
 .conf{font-size:11px;color:var(--vc-charcoal);margin-top:12px;font-style:italic}
 .empty{text-align:center;padding:60px 20px;color:var(--vc-charcoal)}
+.more{display:block;margin:26px auto 10px;font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:var(--vc-white);color:var(--vc-black);border:2px solid var(--vc-black);padding:11px 22px;cursor:pointer}
+.more:hover{background:var(--vc-chartreuse)}
 
 /* footer */
 footer{border-top:3px solid var(--vc-black);background:#fff;padding:32px 0 50px;font-size:13px;color:#333}
@@ -163,7 +165,7 @@ footer a{color:var(--vc-cerulean)}
     <option value="score">Sort: top score</option>
     <option value="effect">Sort: biggest effect</option>
     <option value="under">Sort: most underused</option>
-    <option value="new">Sort: newest</option>
+    <option value="new">Sort: newest added</option>
     <option value="cost">Sort: most cost-effective</option>
     <option value="nyc">Sort: most ready for New York</option>
   </select>
@@ -175,7 +177,7 @@ footer a{color:var(--vc-cerulean)}
   <span class="count" id="count"></span>
 </div></div>
 
-<main><div class="wrap" id="list"></div></main>
+<main><div class="wrap" id="list"><div class="empty">Loading studies…</div></div></main>
 
 <footer><div class="wrap">
   <h3>How this works</h3>
@@ -241,13 +243,13 @@ const $=id=>document.getElementById(id);
 const STRONG=new Set(['RCT','strong quasi-experimental']);
 
 let THEMES=[],THEMEMAP={};
-fetch('papers.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+fetch('papers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
   META=d; PAPERS=(d.papers||[]).filter(p=>p.relevant);
   THEMES=d.themes||[]; THEMEMAP=Object.fromEntries(THEMES.map(t=>[t.key,t]));
   $('updated').textContent=(d.generated_at||'').slice(0,10);
   $('gaps').textContent='Indexing: '+(d.sources||'')+'. Not covered: '+((d.known_gaps||[]).join('; '))+'.';
   buildStats(); buildTopics(); buildThemes(); render();
-});
+}).catch(()=>{$('list').innerHTML='<div class="empty">The study list did not load. Refresh the page to try again.</div>';});
 
 function buildStats(){
   const safety=PAPERS.filter(p=>p.public_safety).length;
@@ -266,9 +268,14 @@ function buildThemes(){
   $('theme').innerHTML='<option value="">All themes</option>'+opts;
 }
 
-$('q').oninput=render; $('topic').onchange=render; $('sort').onchange=render; $('theme').onchange=render; $('added').onchange=render;
+// Cards are heavy (six meters each), so draw them in pages instead of all at once.
+const PAGE=50; let LIMIT=PAGE;
+const rerender=()=>{LIMIT=PAGE;render();};
+let qTimer; $('q').oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(rerender,150);};
+$('topic').onchange=rerender; $('sort').onchange=rerender; $('theme').onchange=rerender; $('added').onchange=rerender;
 ['causalChip','safetyChip','nullChip','groupChip'].forEach(id=>
-  $(id).onclick=function(){this.classList.toggle('on');render();});
+  $(id).onclick=function(){this.classList.toggle('on');rerender();});
+$('list').addEventListener('click',e=>{if(e.target.id==='more'){LIMIT+=PAGE;render();}});
 
 function filtered(){
   const q=$('q').value.toLowerCase().trim();
@@ -291,7 +298,7 @@ function filtered(){
 }
 function sorter(sort){
   const k={score:p=>p.score,effect:p=>(p.effect_magnitude||0)*100+p.score/100,
-    under:p=>(p.underused||0)*100+p.score/100,new:p=>p.published||'',
+    under:p=>(p.underused||0)*100+p.score/100,new:p=>(p.scored_at||'').slice(0,10)+(p.published||''),
     cost:p=>(p.cost||0)*100+p.score/100,nyc:p=>(p.nyc_applicability||0)*100+p.score/100}[sort];
   return (a,b)=>k(b)>k(a)?1:k(b)<k(a)?-1:0;
 }
@@ -309,17 +316,22 @@ function render(){
   c.dataset.n=rows.length;
   if(prev!==undefined){c.classList.add('flash');requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove('flash')));}
   if(!rows.length){$('list').innerHTML='<div class="empty">No ideas match these filters. Try turning off a filter or clearing the search.</div>';return;}
+  let html='';
   if($('groupChip').classList.contains('on')){
-    let html='';
-    THEMES.forEach(t=>{
+    let shown=0;
+    for(const t of THEMES){
+      if(shown>=LIMIT)break;
       const g=rows.filter(p=>p.theme===t.key);
-      if(!g.length)return;
-      html+=`<div class="theme-head"><h3>${esc(t.label)}</h3><div class="tb">${esc(t.blurb)}</div><div class="tc">${g.length} idea${g.length>1?'s':''}</div></div>`+g.map(card).join('');
-    });
-    $('list').innerHTML=html;
+      if(!g.length)continue;
+      html+=`<div class="theme-head"><h3>${esc(t.label)}</h3><div class="tb">${esc(t.blurb)}</div><div class="tc">${g.length} idea${g.length>1?'s':''}</div></div>`+g.slice(0,LIMIT-shown).map(card).join('');
+      shown+=Math.min(g.length,LIMIT-shown);
+    }
   }else{
-    $('list').innerHTML=rows.map(card).join('');
+    html=rows.slice(0,LIMIT).map(card).join('');
   }
+  const left=rows.length-LIMIT;
+  if(left>0)html+=`<button class="more" id="more">Show ${Math.min(PAGE,left)} more (${left} left)</button>`;
+  $('list').innerHTML=html;
 }
 
 function meter(label,val,cls,note){
@@ -328,7 +340,8 @@ function meter(label,val,cls,note){
 }
 function card(p){
   const weak=STRONG.has(p.causal_strength)?'':'weak';
-  const date=p.published?p.published:'';
+  const date=p.published?p.published:(p.scored_at?'added '+p.scored_at.slice(0,10):'');
+  const url=esc(p.url);
   return `<div class="card"><div class="head">
     <div class="scorebox"><div class="s">${p.score}</div><div class="sl">score</div></div>
     <div class="cardmain">
@@ -341,7 +354,7 @@ function card(p){
         ${(p.underused||0)>=4?'<span class="tag under">Underused</span>':''}
         <span class="tag src">${esc(p.source)}</span>
       </div>
-      <h2 class="t"><a href="${p.url}" target="_blank" rel="noopener">${esc(p.title)}</a></h2>
+      <h2 class="t"><a href="${url}" target="_blank" rel="noopener">${esc(p.title)}</a></h2>
       <div class="byline">${esc(p.authors||'Authors n/a')}${date?' · '+date:''} · ${esc(p.venue)}</div>
       ${p.idea?`<div class="idea">${esc(p.idea)}</div>`:''}
       ${(p.effect_size||p.reach)?`<div class="facts">
@@ -358,7 +371,7 @@ function card(p){
         ${meter('Underused',p.underused,'under',p.underused_note)}
         ${meter('Fresh angle',p.novelty,'nov',p.novelty_note)}
       </div>
-      <div class="conf">AI confidence in this read: ${esc(p.confidence)} · <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--vc-cerulean)">open the study →</a></div>
+      <div class="conf">AI confidence in this read: ${esc(p.confidence)} · <a href="${url}" target="_blank" rel="noopener" style="color:var(--vc-cerulean)">open the study →</a></div>
     </div></div></div>`;
 }
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}

@@ -1,0 +1,57 @@
+"""
+Build the site's data file (docs/papers.json) from the full archive (data/papers.json).
+
+The archive keeps every item ever scored, relevant or not, because score.py uses
+it as a cache so nothing is paid for twice. The page only ever shows relevant
+items and never shows abstracts, so the published file drops both: that takes
+the download from about 21 MB to about 3 MB.
+
+It also folds duplicates (the same paper picked up twice, e.g. from two feeds or
+under two URLs) by normalized title, keeping the higher-scoring copy.
+"""
+import json
+import re
+import sys
+
+SRC = "data/papers.json"
+DST = "docs/papers.json"
+DROP_FIELDS = {"abstract", "default_topic"}
+
+
+def norm(title):
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def main():
+    with open(SRC) as f:
+        data = json.load(f)
+    papers = data.get("papers", [])
+
+    best = {}
+    for p in papers:
+        if not p.get("relevant"):
+            continue
+        key = norm(p.get("title"))
+        if not key:
+            continue
+        if key not in best or p.get("score", 0) > best[key].get("score", 0):
+            best[key] = p
+
+    slim = [{k: v for k, v in p.items() if k not in DROP_FIELDS}
+            for p in best.values()]
+    slim.sort(key=lambda p: p.get("score", 0), reverse=True)
+
+    if not slim:
+        sys.exit("ERROR: publish produced zero relevant papers; refusing to overwrite the site data")
+
+    out = {k: v for k, v in data.items() if k != "papers"}
+    out["count"] = len(slim)
+    out["archive_count"] = len(papers)
+    out["papers"] = slim
+    with open(DST, "w") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  [publish] {len(slim)} relevant papers (of {len(papers)} scored) -> {DST}")
+
+
+if __name__ == "__main__":
+    main()

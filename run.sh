@@ -23,7 +23,7 @@ SITE_URL="${RADAR_SITE_URL:-}"
 
   echo "-- fetch --";  "$PY" -m scanner.fetch
   echo "-- score --";  "$PY" -m scanner.score
-  echo "-- publish --"; cp data/papers.json docs/papers.json
+  echo "-- publish --"; "$PY" -m scanner.publish
 
   # commit + push updated data (account/remote configured at deploy time)
   if [ -n "$(git status --porcelain data/papers.json docs/papers.json)" ]; then
@@ -48,3 +48,11 @@ SITE_URL="${RADAR_SITE_URL:-}"
 } >> "$LOG" 2>&1
 
 echo "Run complete. Log: $LOG"
+
+# Fail loudly (GitHub emails Josh) if any source broke, but only after the data
+# that did arrive has been scored and published.
+if [ -s logs/fetch_problems.txt ]; then
+  echo "ERROR: these sources failed or returned nothing this run:"
+  cat logs/fetch_problems.txt
+  exit 1
+fi

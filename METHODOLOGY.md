@@ -12,7 +12,7 @@ source, filter, and calculation.
    reach the paid scoring step.
 3. **Score** every unseen item with Claude (Haiku) reading the **title + abstract only**.
 4. **Rank** with a transparent 0–100 formula.
-5. **Publish** to the web app and **send a weekly iMessage digest** of new high-scorers.
+5. **Publish** to the web app and **write a weekly digest** of new high-scorers to the run summary.
 
 Already-scored items are cached by ID, so each weekly run only scores new
 papers. That keeps the recurring API cost to pennies.
@@ -147,7 +147,8 @@ score only new items and cost pennies. Every run logs its token use and estimate
 - `scanner/config.py` — sources, journal ISSNs, thresholds
 - `scanner/fetch.py` — resilient fetchers (one dead source never aborts the run)
 - `scanner/score.py` — keyword gate + Claude scoring + score formula
-- `scanner/digest.py` — weekly iMessage digest
+- `scanner/digest.py` — weekly digest (run log and GitHub Actions summary)
+- `scanner/publish.py` — builds the site file: relevant papers only, abstracts dropped, duplicates folded
 - `run.sh` — orchestrator (fetch → score → publish → push → digest)
 - `site/` — the web app (reads `papers.json`)
 - `data/papers.json` — the scored archive (source of truth)

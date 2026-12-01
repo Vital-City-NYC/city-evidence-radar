@@ -2,8 +2,8 @@ name: Weekly evidence radar
 
 # Weekly City Evidence Radar run: fetch new papers -> score with Claude Haiku ->
 # publish data to the site -> commit & push -> digest. Runs remotely on GitHub,
-# so it no longer depends on Josh's laptop being open. The iMessage digest is
-# skipped off-Mac (it saves to logs/ instead); a failed run emails Josh via GitHub.
+# so it no longer depends on Josh's laptop being open. The digest is
+# written to the run summary; a failed run (including a broken source) emails Josh via GitHub.
 #
 # Requires one repo secret: ANTHROPIC_API_KEY (Claude Haiku scoring — tiny cost).
 #   Settings -> Secrets and variables -> Actions -> New repository secret
@@ -26,10 +26,10 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       # `python -m pip` guarantees deps land in THIS interpreter (the one we

@@ -84,7 +84,7 @@ WORLDBANK_API = ("https://search.worldbank.org/api/v3/wds?format=json&rows=60"
 # OSF preprints — SocArXiv (open social-science working papers, no key)
 # ---------------------------------------------------------------------------
 OSF_API = ("https://api.osf.io/v2/preprints/?filter[provider]=socarxiv"
-           "&page[size]=50&sort=-date_published")
+           "&page[size]=50&sort=-date_published&embed=contributors")
 
 # Sources we attempted but that block automated access (logged for transparency)
 KNOWN_GAPS = [

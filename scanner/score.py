@@ -210,6 +210,9 @@ def main():
 
     for item in raw:
         if item["id"] in archive:
+            # Free fill-in: some feeds once came through without author names.
+            if not archive[item["id"]].get("authors") and item.get("authors"):
+                archive[item["id"]]["authors"] = item["authors"]
             continue
         if gated_out(item):
             gated += 1

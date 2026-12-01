@@ -22,8 +22,16 @@ from scanner import config as C
 HEADERS = {"User-Agent": C.UA}
 
 
+PROBLEMS = []   # sources that failed or came back empty this run
+
+
 def log(msg):
     print(f"  [fetch] {msg}", flush=True)
+    # A source that errors or returns nothing is broken, not quiet: these feeds
+    # always list their latest items. Record it so run.sh can fail the run
+    # (after publishing what did come in) and GitHub emails Josh.
+    if " FAIL " in f" {msg} " or re.search(r": 0$", msg):
+        PROBLEMS.append(msg)
 
 
 def clean(text):
@@ -164,8 +172,18 @@ def fetch_worldbank():
                 if isinstance(abstract, dict):
                     abstract = abstract.get("cdata!", "")
             published = (it.get("docdt", "") or "")[:10] or None
-            out.append(normalize(title, "", abstract, it.get("url", ""), published,
-                                 "World Bank", "working_paper"))
+            # authors arrive as {"0": {"author": "Last, First"}, ...}
+            names = []
+            au = it.get("authors") or {}
+            for v in (au.values() if isinstance(au, dict) else []):
+                n = (v or {}).get("author", "") if isinstance(v, dict) else ""
+                if "," in n:
+                    last, first = n.split(",", 1)
+                    n = f"{first.strip()} {last.strip()}"
+                if n.strip():
+                    names.append(n.strip())
+            out.append(normalize(title, ", ".join(names), abstract, it.get("url", ""),
+                                 published, "World Bank", "working_paper"))
     except Exception as e:
         log(f"World Bank: FAIL {e}")
     log(f"World Bank: {len(out)}")
@@ -183,7 +201,13 @@ def fetch_osf():
                 continue
             published = (a.get("date_published", "") or "")[:10] or None
             link = it.get("links", {}).get("html", "")
-            out.append(normalize(title, "", a.get("description", ""), link,
+            contribs = it.get("embeds", {}).get("contributors", {}).get("data", [])
+            names = [c.get("embeds", {}).get("users", {}).get("data", {})
+                      .get("attributes", {}).get("full_name", "")
+                     for c in contribs
+                     if c.get("attributes", {}).get("bibliographic", True)]
+            authors = ", ".join(n for n in names if n)
+            out.append(normalize(title, authors, a.get("description", ""), link,
                                  published, "SocArXiv", "preprint"))
     except Exception as e:
         log(f"SocArXiv: FAIL {e}")
@@ -216,3 +240,9 @@ if __name__ == "__main__":
     with open("data/raw.json", "w") as f:
         json.dump(data, f, indent=2)
     print(f"Wrote {len(data)} items to data/raw.json")
+    import os
+    os.makedirs("logs", exist_ok=True)
+    with open("logs/fetch_problems.txt", "w") as f:
+        f.write("\n".join(PROBLEMS))
+    if PROBLEMS:
+        print(f"  [fetch] WARNING: {len(PROBLEMS)} source(s) failed or returned nothing")

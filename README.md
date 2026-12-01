@@ -15,7 +15,7 @@ See **[METHODOLOGY.md](METHODOLOGY.md)** for every source, filter, and calculati
 ./run.sh                 # full run: fetch → score → publish → push → digest
 python3 -m scanner.fetch # just fetch candidates → data/raw.json
 python3 -m scanner.score # score unseen candidates → data/papers.json (uses Claude API)
-python3 -m scanner.digest "https://<live-url>"   # send the iMessage digest
+python3 -m scanner.digest "https://<live-url>"   # print the weekly digest
 ```
 
 The Anthropic API key is read from the macOS Keychain (`ANTHROPIC_API_KEY`) or the
@@ -34,4 +34,4 @@ logs/     per-run logs + saved digests
 ## Weekly automation
 
 A launchd job (`com.vitalcity.evidence-radar.plist`) runs `run.sh` weekly. The recurring
-cost is pennies (only new papers are scored). Digest delivery is iMessage via osascript.
+cost is pennies (only new papers are scored). The digest is printed to the run log and the GitHub Actions run summary (iMessage delivery was retired).
