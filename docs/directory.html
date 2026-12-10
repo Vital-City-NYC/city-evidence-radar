@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every paper scanned · City Evidence Radar</title>
+<meta name="description" content="A plain list of every paper the City Evidence Radar has read, whether or not it made the radar.">
+<link rel="stylesheet" href="https://use.typekit.net/qqk2vto.css">
+<link rel="stylesheet" href="style.css?v=20261210a">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1 class="title">City Evidence <span class="rad">Radar</span></h1>
+  <p class="dek">Every paper the radar has read, newest first, whether or not it made the radar. Titles link to the paper.</p>
+  <p class="metaline">Updated <b id="updated">—</b> · <b id="total">—</b> papers · <b id="onradar">—</b> on the radar</p>
+  <nav class="tabs"><a href="./">Research findings</a><a href="pilots.html">New ideas being tried</a><a class="on" href="directory.html">Every paper scanned</a></nav>
+</div></header>
+
+<div class="controls"><div class="wrap">
+  <input class="search" id="q" placeholder="Search titles, authors, sources…">
+  <select id="src"><option value="">All sources</option></select>
+  <span class="chip" id="onChip" data-tip="Shows only papers that made the research findings tab.">On the radar only</span>
+  <span class="count" id="count"></span>
+</div></div>
+
+<main><div class="wrap" id="list"><div class="empty">Loading papers…</div></div></main>
+
+<footer><div class="wrap">
+  <h3>What this list is</h3>
+  <p>Each weekly run reads the newest items from every source on the research findings tab, and an artificial intelligence (AI) model rates each one from its title and abstract. Most never make the radar: they are off topic for city policy, or they are not studies of a program or policy. This list keeps all of them, so you can check what the radar saw and what it passed over. Papers are grouped by the month the radar read them; the date beside each source is the publication date the source gives, which for journals is often a future issue.</p>
+  <p>A paper marked <span class="dir-on">on the radar</span> has a full card on the research findings tab. A paper picked up twice, for example from two feeds, is listed once.</p>
+  <p style="margin-top:18px;color:var(--vc-charcoal)">A Vital City research tool. Built with Claude Code. <a href="handbook.html">How it was built and how to maintain it</a>.</p>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AP=['Jan.','Feb.','March','April','May','June','July','Aug.','Sept.','Oct.','Nov.','Dec.'];
+let ROWS=[],onlyOn=false,timer=null;
+
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function apDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${AP[+m[2]-1]} ${+m[3]}, ${m[1]}`:(d||'');}
+function pubDate(d){
+  const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(d||''); if(!m)return '';
+  if(m[3])return apDate(d); if(m[2])return `${MONTHS[+m[2]-1]} ${m[1]}`; return m[1];
+}
+function monthHead(d){const m=/^(\d{4})-(\d{2})/.exec(d||'');return m?`Read in ${MONTHS[+m[2]-1]} ${m[1]}`:'Date read unknown';}
+
+fetch('directory.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  ROWS=(d.papers||[]).map(r=>({t:r[0],a:r[1],s:r[2],p:r[3],u:r[4],r:r[5],on:r[6],k:(r[0]+' '+r[1]+' '+r[2]).toLowerCase()}));
+  $('updated').textContent=apDate(d.generated_at);
+  $('total').textContent=ROWS.length.toLocaleString('en-US');
+  $('onradar').textContent=(d.on_radar||0).toLocaleString('en-US');
+  const counts={};ROWS.forEach(x=>counts[x.s]=(counts[x.s]||0)+1);
+  $('src').innerHTML+=Object.keys(counts).sort((a,b)=>a.localeCompare(b)).map(s=>`<option value="${esc(s)}">${esc(s)} (${counts[s]})</option>`).join('');
+  render();
+}).catch(()=>{$('list').innerHTML='<div class="empty">The paper list did not load. Refresh the page to try again.</div>';});
+
+function render(){
+  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), src=$('src').value;
+  const rows=ROWS.filter(x=>(!onlyOn||x.on)&&(!src||x.s===src)&&q.every(w=>x.k.includes(w)));
+  $('count').innerHTML=`Showing <b>${rows.length.toLocaleString('en-US')}</b> of ${ROWS.length.toLocaleString('en-US')} papers`;
+  if(!rows.length){$('list').innerHTML='<div class="empty">No papers match.</div>';return;}
+  let html='',cur=null;
+  for(const x of rows){
+    const h=monthHead(x.r);
+    if(h!==cur){if(cur!==null)html+='</ol>';html+=`<h3 class="dir-month">${h}</h3><ol class="dir">`;cur=h;}
+    const meta=[x.a,x.s,pubDate(x.p)].filter(Boolean).map(esc).join(' · ');
+    html+=`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.on?' <span class="dir-on">on the radar</span>':''}<span class="dir-meta">${meta}</span></li>`;
+  }
+  $('list').innerHTML=html+'</ol>';
+}
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,150);});
+$('src').addEventListener('change',render);
+$('onChip').addEventListener('click',()=>{onlyOn=!onlyOn;$('onChip').classList.toggle('on',onlyOn);render();});
+</script>
+</body>
+</html>

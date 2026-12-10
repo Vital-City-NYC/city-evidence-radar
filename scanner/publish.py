@@ -17,6 +17,7 @@ from scanner import config as C
 
 SRC = "data/papers.json"
 DST = "docs/papers.json"
+DIR_DST = "docs/directory.json"
 DROP_FIELDS = {"abstract", "default_topic"}
 
 
@@ -72,6 +73,36 @@ def main():
     with open(DST, "w") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(f"  [publish] {len(slim)} relevant papers (of {len(papers)} scored) -> {DST}")
+    write_directory(papers, out.get("generated_at"))
+
+
+def write_directory(papers, generated_at):
+    """Every paper the radar has read, relevant or not, for the directory tab.
+
+    Rows are short arrays, not objects, to keep the file small:
+    [title, authors, source, published, url, date added, on the radar (1/0)].
+    Duplicates fold by title, keeping the copy that made the radar.
+    """
+    rows = {}
+    for p in papers:
+        key = norm(p.get("title"))
+        if not key:
+            continue
+        on = 1 if p.get("relevant") else 0
+        if key in rows and rows[key][6] >= on:
+            continue
+        authors = p.get("authors") or ""
+        if len(authors) > 90:
+            authors = authors[:90].rsplit(",", 1)[0] + " et al."
+        rows[key] = [p.get("title", "").strip(), authors, p.get("source") or "",
+                     p.get("published") or "", p.get("url") or "",
+                     p.get("scored_at") or "", on]
+    out = sorted(rows.values(), key=lambda r: (r[5], r[3], r[0]), reverse=True)
+    with open(DIR_DST, "w") as f:
+        json.dump({"generated_at": generated_at, "count": len(out),
+                   "on_radar": sum(r[6] for r in out), "papers": out},
+                  f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  [publish] {len(out)} papers in the directory -> {DIR_DST}")
 
 
 if __name__ == "__main__":

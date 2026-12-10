@@ -29,8 +29,8 @@ SITE_URL="${RADAR_SITE_URL:-}"
   echo "-- pilots --";  "$PY" -m scanner.pilots || echo "pilots FAIL" >> logs/fetch_problems.txt
 
   # commit + push updated data (account/remote configured at deploy time)
-  if [ -n "$(git status --porcelain data/papers.json docs/papers.json data/pilots.json docs/pilots.json)" ]; then
-    git add data/papers.json docs/papers.json data/pilots.json docs/pilots.json
+  if [ -n "$(git status --porcelain data/papers.json docs/papers.json docs/directory.json data/pilots.json docs/pilots.json)" ]; then
+    git add data/papers.json docs/papers.json docs/directory.json data/pilots.json docs/pilots.json
     git commit -q -m "Radar refresh $STAMP [skip ci]" || true
     # Push with rebase-and-retry so a concurrent commit landing during the run
     # never silently drops the scored data. If it still can't push after the
