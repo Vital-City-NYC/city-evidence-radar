@@ -26,6 +26,7 @@ ARXIV_MAX = 120  # newest N per run
 # NBER working papers (new releases feed)
 # ---------------------------------------------------------------------------
 NBER_FEED = "https://back.nber.org/rss/new.xml"
+NBER_CROSSREF_ROWS = 100  # fallback when the RSS is down (see fetch_nber)
 
 # ---------------------------------------------------------------------------
 # Peer-reviewed journals via Crossref (query by ISSN, no key)

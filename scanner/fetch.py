@@ -94,7 +94,52 @@ def fetch_nber():
             published = time.strftime("%Y-%m-%d", e.published_parsed)
         out.append(normalize(title, authors, e.get("description"),
                              e.get("link", ""), published, "NBER", "working_paper"))
-    log(f"NBER: {len(out)}")
+    if out:
+        log(f"NBER: {len(out)}")
+        return out
+    # Since Dec. 8, 2026 the RSS address has served an HTML page instead of a
+    # feed. NBER registers a DOI (prefix 10.3386) for every working paper, so
+    # fall back to Crossref, which the radar already uses for journals.
+    # Crossref lags the RSS by a few weeks, so this is a fallback only.
+    print("  [fetch] NBER RSS empty; trying Crossref", flush=True)
+    out = fetch_nber_crossref()
+    if out:
+        log(f"NBER (via Crossref): {len(out)}")
+    else:
+        # Both routes empty: say so in the log, but one missing source is not
+        # worth failing the whole run over. (Deliberately not passed to log(),
+        # which would record it as a problem.)
+        print("  [fetch] NBER: nothing from RSS or Crossref; skipped this run",
+              flush=True)
+    return out
+
+
+def fetch_nber_crossref():
+    out = []
+    url = ("https://api.crossref.org/prefixes/10.3386/works"
+           f"?rows={C.NBER_CROSSREF_ROWS}&sort=created&order=desc&filter=type:report"
+           "&select=title,author,abstract,DOI,created")
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=30)
+        items = r.json().get("message", {}).get("items", [])
+    except Exception as e:
+        print(f"  [fetch] NBER via Crossref errored: {e}", flush=True)
+        return out
+    for it in items:
+        title = (it.get("title") or [""])[0]
+        doi = it.get("DOI", "")
+        m = re.search(r"/(w\d+)$", doi)
+        if not title or not m:
+            continue
+        authors = ", ".join(
+            f"{a.get('given','')} {a.get('family','')}".strip()
+            for a in it.get("author", []) if a.get("family"))
+        published = (it.get("created", {}).get("date-time") or "")[:10] or None
+        # Same link shape the RSS used, so a paper keeps one id whichever
+        # route it arrived by and is never scored twice.
+        link = f"https://www.nber.org/papers/{m.group(1)}#fromrss"
+        out.append(normalize(title, authors, it.get("abstract"), link,
+                             published, "NBER", "working_paper", doi=doi))
     return out
 
 
